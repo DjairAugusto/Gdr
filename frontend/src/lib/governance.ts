@@ -123,6 +123,8 @@ export type AiSystemData = {
   status: "Em Avaliacao" | "Aprovado" | "Restrito" | "Descontinuado";
 };
 
+export type AiSystemSave = Omit<AiSystemData, "id" | "area" | "owner" | "data_sources">;
+
 export type AiManagementData = {
   areas: Array<{ id: number; nome: string }>;
   assets: Array<{ id: number; name: string | null; area: string | null; domain: string | null }>;

@@ -6,6 +6,7 @@ import { apiAction, type ApiActionResult } from "@/lib/dal";
 import type {
   AiSystemData,
   AiManagementData,
+  AiSystemSave,
   AuditData,
   CatalogData,
   InitiativeData,
@@ -151,7 +152,7 @@ export async function changePolicy(action: PolicyAction): Promise<ApiActionResul
 
 export async function saveAiSystem(
   id: number | null,
-  data: Record<string, string | number | boolean | null>,
+  data: AiSystemSave,
 ): Promise<ApiActionResult<AiSystemData>> {
   return refresh(await apiAction<AiSystemData>(id ? `/ai-systems/${id}` : "/ai-systems", {
     method: id ? "PATCH" : "POST",

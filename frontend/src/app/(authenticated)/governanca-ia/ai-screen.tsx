@@ -3,12 +3,12 @@
 import { useState, type FormEvent } from "react";
 
 import { deleteAiSystem, loadAiSystems, saveAiSystem } from "@/app/actions/governance";
-import type { AiManagementData, AiSystemData } from "@/lib/governance";
+import type { AiManagementData, AiSystemData, AiSystemSave } from "@/lib/governance";
 
 import styles from "../management.module.css";
 
-const riskLabels = ["Baixo", "Medio", "Alto", "Critico"];
-const statuses = ["Em Avaliacao", "Aprovado", "Restrito", "Descontinuado"];
+const riskLabels = ["Baixo", "Medio", "Alto", "Critico"] as const;
+const statuses = ["Em Avaliacao", "Aprovado", "Restrito", "Descontinuado"] as const;
 
 export function AiScreen({ initialData }: { initialData: AiManagementData }) {
   const [data, setData] = useState(initialData);
@@ -26,7 +26,14 @@ export function AiScreen({ initialData }: { initialData: AiManagementData }) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const sourceIds = form.getAll("data_source_ids").map(Number).filter((value) => Number.isInteger(value) && value > 0);
-    const payload = {
+    const riskLevel = riskLabels.find((risk) => risk === String(form.get("risk_level")));
+    const status = statuses.find((value) => value === String(form.get("status")));
+    if (!riskLevel || !status) {
+      setError("Selecione um nível de risco e um status válidos.");
+      return;
+    }
+
+    const payload: AiSystemSave = {
       name: String(form.get("name") ?? "").trim(),
       version: String(form.get("version") ?? "").trim() || null,
       type: String(form.get("type") ?? "").trim(),
@@ -36,9 +43,9 @@ export function AiScreen({ initialData }: { initialData: AiManagementData }) {
       purpose: String(form.get("purpose") ?? "").trim(),
       data_source_ids: sourceIds,
       uses_personal_data: form.get("uses_personal_data") === "on",
-      risk_level: String(form.get("risk_level")),
+      risk_level: riskLevel,
       risks_controls: String(form.get("risks_controls") ?? "").trim(),
-      status: String(form.get("status")),
+      status,
     };
 
     setIsSaving(true);
