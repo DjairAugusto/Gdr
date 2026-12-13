@@ -21,12 +21,20 @@ export type OnboardingPayload = {
 export async function submitOnboarding(
   payload: OnboardingPayload
 ): Promise<{ ok: boolean; error?: string }> {
-  const response = await fetch(`${BACKEND_URL}/api/onboarding`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify(payload),
-    cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${BACKEND_URL}/api/onboarding`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload),
+      cache: "no-store",
+    });
+  } catch {
+    return {
+      ok: false,
+      error: "Não foi possível conectar ao backend. Verifique se o serviço está em execução.",
+    };
+  }
 
   if (!response.ok) {
     const body: { message?: string } = await response.json().catch(() => ({}));
@@ -37,12 +45,17 @@ export async function submitOnboarding(
   }
 
   // Auto-login com as credenciais recém-criadas (reuso do fluxo de login).
-  const loginResponse = await fetch(`${BACKEND_URL}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ email: payload.usuario.email, password: payload.usuario.password }),
-    cache: "no-store",
-  });
+  let loginResponse: Response;
+  try {
+    loginResponse = await fetch(`${BACKEND_URL}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ email: payload.usuario.email, password: payload.usuario.password }),
+      cache: "no-store",
+    });
+  } catch {
+    redirect("/login?accountCreated=1");
+  }
 
   const loginBody: { access_token?: string } = await loginResponse.json().catch(() => ({}));
 
@@ -52,5 +65,5 @@ export async function submitOnboarding(
     redirect("/dashboard");
   }
 
-  redirect("/login");
+  redirect("/login?accountCreated=1");
 }

@@ -1,6 +1,9 @@
 "use client";
 
 import { FormEvent, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+
+import { LoginForm } from "@/features/auth/login-form";
 
 type Screen =
   | "welcome"
@@ -362,68 +365,7 @@ function LoginStage({
   onClose: () => void;
   onCreate: () => void;
 }) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSubmitted(true);
-  }
-
-  return (
-    <>
-      <div className="auth-header">
-        <Brand dark />
-        <button type="button" className="close-btn" aria-label="Fechar login" onClick={onClose}>
-          ×
-        </button>
-      </div>
-
-      <div className="form-heading compact">
-        <h2>Bem-vindo de volta</h2>
-        <p>Acesse sua conta para continuar a governança dos seus dados.</p>
-      </div>
-
-      <form className="form-stack" onSubmit={handleSubmit}>
-        <TextField
-          id="login-email"
-          label="E-mail"
-          value={email}
-          onChange={setEmail}
-          placeholder="voce@empresa.com.br"
-          type="email"
-          autoComplete="email"
-        />
-
-        <TextField
-          id="login-password"
-          label="Senha"
-          value={password}
-          onChange={setPassword}
-          placeholder="••••••••"
-          type="password"
-          autoComplete="current-password"
-        />
-
-        <button type="button" className="text-link inline-link">
-          Esqueceu a senha?
-        </button>
-
-        <PrimaryButton type="submit">Entrar</PrimaryButton>
-
-        {submitted && (
-          <p className="success-text" role="status">
-            Pronto. A autenticação será conectada ao backend.
-          </p>
-        )}
-      </form>
-
-      <p className="muted-link">
-        Ainda não tem conta? <button type="button" className="text-link" onClick={onCreate}>Criar conta</button>
-      </p>
-    </>
-  );
+  return <LoginForm onClose={onClose} onCreate={onCreate} />;
 }
 
 function SignupStage({
@@ -916,6 +858,7 @@ function DoneStage({
 }
 
 export default function Home() {
+  const router = useRouter();
   const [modalState, setModalState] = useState<ModalState>(null);
   const [authScreen, setAuthScreen] = useState<Screen>("signup");
   const [signupData, setSignupData] = useState<SignupData>({ name: "", email: "", password: "" });
@@ -935,8 +878,7 @@ export default function Home() {
   }
 
   function openOnboarding() {
-    setModalState("onboarding");
-    setAuthScreen("signup");
+    router.push("/onboarding");
   }
 
   const renderStage = () => {
@@ -1046,7 +988,7 @@ export default function Home() {
 
           <div className="hero-actions">
             <button className="primary-button" type="button" onClick={openOnboarding}>
-              Comecar configuracao
+              Começar configuração
             </button>
             <button className="secondary-button" type="button" onClick={openLogin}>
               Ja tenho conta

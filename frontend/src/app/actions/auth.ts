@@ -26,12 +26,20 @@ export async function loginAction(formData: FormData): Promise<LoginResult> {
     return { ok: false, error: "Informe seu e-mail e senha." };
   }
 
-  const response = await fetch(`${BACKEND_URL}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ email, password }),
-    cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${BACKEND_URL}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ email, password }),
+      cache: "no-store",
+    });
+  } catch {
+    return {
+      ok: false,
+      error: "Não foi possível conectar ao backend. Verifique se o serviço está em execução.",
+    };
+  }
 
   const body: { access_token?: string; message?: string } = await response
     .json()
