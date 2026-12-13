@@ -1,1 +1,27 @@
-.dashboard { min-height: calc(100vh - 64px); }
+.dashboard { min-height: calc(100vh - 64px); padding: 28px 31px 48px; color: #173a4b; }
+.pageHeader { margin-bottom: 22px; }
+.eyebrow, .cardEyebrow { margin: 0 0 6px; color: #376d82; font-size: 11px; font-weight: 700; }
+.pageHeader h1, .card h2 { margin: 0; font-family: "Playfair Display", Georgia, serif; font-weight: 500; }
+.pageHeader h1 { font-size: 29px; line-height: 1.15; }
+.pageHeader > p:last-child, .card > p:not(.cardEyebrow) { max-width: 700px; margin: 8px 0 0; color: #55798a; font-size: 12px; line-height: 1.5; }
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.metric, .card { border: 1px solid #c7d8e0; border-radius: 10px; background: rgba(255,255,255,.82); }
+.metric { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 17px 19px; }
+.metric > span { color: #55798a; font-size: 11px; }
+.metric > strong { color: #173a4b; font-family: "Playfair Display", Georgia, serif; font-size: 29px; font-weight: 500; }
+.metric > strong small { color: #7896a3; font-family: inherit; font-size: 14px; }
+.metric > small { color: #88a2ad; font-size: 10px; }
+.contentGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.card { min-height: 190px; padding: 20px; }
+.card h2 { font-size: 20px; line-height: 1.25; }
+.primaryLink { display: inline-flex; gap: 8px; align-items: center; margin-top: 20px; border-radius: 6px; padding: 10px 13px; background: #0d3544; color: #fff; font-size: 11px; font-weight: 700; text-decoration: none; }
+.primaryLink:hover { background: #174b60; }
+.quickLinks { display: grid; gap: 8px; margin-top: 16px; }
+.quickLinks a { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #e0eaee; color: #34657a; font-size: 11px; text-decoration: none; }
+.quickLinks a:hover { color: #173a4b; }
+.disclaimer { margin: 14px 0 0; color: #7896a3; font-size: 10px; }
+@media (max-width: 760px) {
+  .dashboard { padding: 22px 16px 34px; }
+  .metrics { grid-template-columns: 1fr; }
+  .contentGrid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,10 @@
+.page { min-height: calc(100vh - 64px); padding: 32px; color: #173a4b; }
+.eyebrow { margin: 0 0 6px; color: #376d82; font-size: 11px; font-weight: 700; }
+.page h1 { margin: 0; font-family: "Playfair Display", Georgia, serif; font-size: 29px; font-weight: 500; }
+.description { max-width: 640px; margin: 9px 0 0; color: #55798a; font-size: 12px; line-height: 1.5; }
+.notice { display: grid; gap: 6px; max-width: 620px; margin-top: 24px; border: 1px solid #c7d8e0; border-radius: 10px; padding: 18px; background: rgba(255,255,255,.82); }
+.notice strong { color: #23485a; font-size: 12px; }
+.notice span { color: #668898; font-size: 11px; line-height: 1.5; }
+.link { display: inline-flex; gap: 8px; margin-top: 18px; color: #34657a; font-size: 11px; font-weight: 700; text-decoration: none; }
+.link:hover { color: #173a4b; }
+@media (max-width: 600px) { .page { padding: 24px 16px; } }
