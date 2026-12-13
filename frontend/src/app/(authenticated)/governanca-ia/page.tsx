@@ -1,10 +1,10 @@
-import { SectionPlaceholder } from "@/components/section-placeholder";
+import { api, requireSessionUser } from "@/lib/dal";
+import type { AiManagementData } from "@/lib/governance";
 
-export default function AiGovernancePage() {
-  return (
-    <SectionPlaceholder
-      title="Governança de IA"
-      description="Acompanhe os controles e as iniciativas de governança de inteligência artificial."
-    />
-  );
+import { AiScreen } from "./ai-screen";
+
+export default async function AiGovernancePage() {
+  await requireSessionUser();
+  const data = await api<AiManagementData>("/ai-systems");
+  return <AiScreen initialData={data} />;
 }

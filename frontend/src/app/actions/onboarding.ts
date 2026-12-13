@@ -43,6 +43,8 @@ export async function submitOnboarding(
       error: body.message ?? "Não foi possível concluir o onboarding. Tente novamente.",
     };
   }
+  const onboardingBody: { equipe_convite?: { mail_mode?: string } } = await response.json().catch(() => ({}));
+  const inviteWasLoggedOnly = onboardingBody.equipe_convite?.mail_mode === "log";
 
   // Auto-login com as credenciais recém-criadas (reuso do fluxo de login).
   let loginResponse: Response;
@@ -62,7 +64,7 @@ export async function submitOnboarding(
   if (loginResponse.ok && loginBody.access_token) {
     await setAccessTokenCookie(loginBody.access_token);
     revalidatePath("/", "layout");
-    redirect("/dashboard");
+    redirect(inviteWasLoggedOnly ? "/dashboard?teamInvitation=log" : "/dashboard");
   }
 
   redirect("/login?accountCreated=1");

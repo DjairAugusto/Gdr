@@ -1,0 +1,11 @@
+.page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #e8f1f5; color: #173a4b; }
+.card { width: min(100%, 440px); padding: 30px; border: 1px solid #c7d8e0; border-radius: 12px; background: #fff; box-shadow: 0 16px 48px rgba(23,58,75,.12); }
+.eyebrow { margin: 0 0 8px; color: #376d82; font-size: 11px; font-weight: 700; }
+.card h1 { margin: 0; font-family: "Playfair Display", Georgia, serif; font-size: 27px; font-weight: 500; }
+.description { margin: 10px 0 20px; color: #55798a; font-size: 13px; line-height: 1.5; }
+.card form { display: grid; gap: 14px; }
+.card label { display: grid; gap: 6px; color: #527385; font-size: 11px; font-weight: 700; }
+.card input { min-height: 40px; padding: 8px 10px; border: 1px solid #bfd3dd; border-radius: 6px; color: #23485a; font-size: 13px; }
+.submit { min-height: 40px; display: grid; place-items: center; border: 0; border-radius: 6px; background: #0b303d; color: #fff; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.submit:disabled { opacity: .6; cursor: not-allowed; }
+.error { margin: 0; color: #a13d3d; font-size: 12px; }

@@ -14,12 +14,21 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'papel_id', 'organizacao_id'])]
+#[Fillable(['name', 'email', 'password', 'papel_id', 'organizacao_id', 'area_id', 'ativo'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'ativo' => 'boolean',
+        ];
+    }
 
     public function papel(): BelongsTo
     {
@@ -29,6 +38,11 @@ class User extends Authenticatable
     public function organizacao(): BelongsTo
     {
         return $this->belongsTo(Organizacao::class);
+    }
+
+    public function area(): BelongsTo
+    {
+        return $this->belongsTo(Area::class);
     }
 
     public function iniciativas(): HasMany
@@ -62,16 +76,4 @@ class User extends Authenticatable
             ->withPivot('data', 'hora');
     }
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
-    }
 }

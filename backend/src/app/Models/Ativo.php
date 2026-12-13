@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
     'area_id',
     'dominio_id',
     'user_id',
+    'nome',
+    'dados_pessoais',
     'criticidade',
     'sensibilidade',
     'tipo',
@@ -20,6 +22,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 ])]
 class Ativo extends Model
 {
+    protected function casts(): array
+    {
+        return ['dados_pessoais' => 'boolean'];
+    }
+
     public function area(): BelongsTo
     {
         return $this->belongsTo(Area::class);

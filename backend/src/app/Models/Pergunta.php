@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['dimensao_id', 'questionario_id', 'enunciado', 'peso'])]
+#[Fillable(['dimensao_id', 'questionario_id', 'enunciado', 'peso', 'obrigatoria', 'ordem', 'ativo'])]
 class Pergunta extends Model
 {
     public function dimensao(): BelongsTo

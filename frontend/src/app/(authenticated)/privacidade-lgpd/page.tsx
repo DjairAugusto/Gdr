@@ -1,10 +1,10 @@
-import { SectionPlaceholder } from "@/components/section-placeholder";
+import { api, requireSessionUser } from "@/lib/dal";
+import type { CatalogData } from "@/lib/governance";
 
-export default function PrivacyPage() {
-  return (
-    <SectionPlaceholder
-      title="Privacidade e LGPD"
-      description="Acompanhe os controles de privacidade, os dados pessoais e as ações de conformidade com a LGPD."
-    />
-  );
+import { PrivacyScreen } from "./privacy-screen";
+
+export default async function PrivacyPage() {
+  await requireSessionUser();
+  const data = await api<CatalogData>("/catalog");
+  return <PrivacyScreen initialData={data} />;
 }

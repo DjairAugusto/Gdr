@@ -7,7 +7,7 @@ import {
   AUTH_DISABLED,
   BACKEND_URL,
 } from "@/lib/config";
-import { deleteAccessTokenCookie, getAccessToken, setAccessTokenCookie } from "@/lib/dal";
+import { apiAction, deleteAccessTokenCookie, getAccessToken, setAccessTokenCookie, type ApiActionResult } from "@/lib/dal";
 
 type LoginResult = {
   ok: boolean;
@@ -56,6 +56,18 @@ export async function loginAction(formData: FormData): Promise<LoginResult> {
 
   revalidatePath("/", "layout");
   redirect("/dashboard");
+}
+
+export async function acceptInvitationAction(data: {
+  token: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+}): Promise<ApiActionResult<{ message: string }>> {
+  return apiAction<{ message: string }>("/auth/invitations/accept", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
 
 export async function logoutAction(): Promise<void> {

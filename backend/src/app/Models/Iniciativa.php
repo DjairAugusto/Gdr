@@ -8,19 +8,25 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['user_id', 'titulo', 'prazo', 'status', 'prioridade'])]
+#[Fillable(['user_id', 'area_id', 'responsavel', 'titulo', 'data_inicio', 'prazo', 'status', 'prioridade'])]
 class Iniciativa extends Model
 {
     protected function casts(): array
     {
         return [
             'prazo' => 'date',
+            'data_inicio' => 'date',
         ];
     }
 
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function area(): BelongsTo
+    {
+        return $this->belongsTo(Area::class);
     }
 
     public function etapas(): HasMany

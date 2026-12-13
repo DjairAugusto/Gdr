@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['organizacao_id', 'nome'])]
+#[Fillable(['organizacao_id', 'nome', 'pergunta'])]
 class Dimensao extends Model
 {
     protected $table = 'dimensoes';

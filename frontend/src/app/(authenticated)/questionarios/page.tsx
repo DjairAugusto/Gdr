@@ -1,8 +1,10 @@
-import { requireSessionUser } from "@/lib/dal";
+import { api, requireSessionUser } from "@/lib/dal";
+import type { QuestionnaireData } from "@/lib/governance";
 
 import { QuestionnairesScreen } from "./questionnaires-screen";
 
 export default async function QuestionnairesPage() {
   await requireSessionUser();
-  return <QuestionnairesScreen />;
+  const data = await api<QuestionnaireData>("/questionnaires");
+  return <QuestionnairesScreen initialData={data} />;
 }

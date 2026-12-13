@@ -1,10 +1,10 @@
-import { SectionPlaceholder } from "@/components/section-placeholder";
+import { api, requireSessionUser } from "@/lib/dal";
+import type { CatalogData } from "@/lib/governance";
 
-export default function StructurePage() {
-  return (
-    <SectionPlaceholder
-      title="Estrutura e catálogo"
-      description="Organize áreas, domínios e ativos de dados da sua organização."
-    />
-  );
+import { StructureScreen } from "./structure-screen";
+
+export default async function StructurePage() {
+  await requireSessionUser();
+  const data = await api<CatalogData>("/catalog");
+  return <StructureScreen initialData={data} />;
 }
