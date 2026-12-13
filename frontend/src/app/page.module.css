@@ -1,0 +1,153 @@
+.heroLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.landingShell {
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.hero {
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 51px;
+}
+
+.heroGlow {
+  position: absolute;
+  width: 150px;
+  height: 280px;
+  top: 105px;
+  left: calc(50% - 75px);
+  background: rgba(34, 79, 91, 0.18);
+  filter: blur(1px);
+  pointer-events: none;
+}
+
+.heroCopy {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  margin-top: 29px;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--aqua);
+  font-size: 10px;
+  font-weight: 600;
+  margin: 0 0 22px;
+}
+
+.hero h1 {
+  font-size: clamp(40px, 5.1vw, 68px);
+  line-height: 1.04;
+  letter-spacing: 0.005em;
+  margin: 0;
+}
+
+.hero h1 em {
+  color: var(--aqua);
+  font-style: italic;
+}
+
+.intro {
+  color: rgba(157, 188, 198, 0.9);
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 31px 0 32px;
+}
+
+.heroActions {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+}
+
+.primaryButton,
+.secondaryButton {
+  height: 43px;
+  border-radius: 24px;
+  padding: 0 25px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.primaryButton {
+  background: #F0EDE6;
+  color: var(--ink);
+  border: 1px solid #F0EDE6;
+}
+
+.secondaryButton {
+  background: rgba(10, 33, 42, 0.58);
+  border: 1px solid rgba(178, 203, 214, 0.42);
+  color: rgba(226, 239, 245, 0.96);
+  padding: 0 27px;
+}
+
+.primaryButton:hover,
+.secondaryButton:hover {
+  opacity: 0.9;
+}
+
+.standards {
+  position: absolute;
+  top: 478px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: rgba(150, 185, 195, 0.82);
+  font-size: 9px;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 600px) {
+  .hero {
+    padding: 34px 20px 0;
+  }
+
+  .heroCopy {
+    margin-top: 44px;
+  }
+
+  .eyebrow {
+    font-size: 9px;
+    margin-bottom: 17px;
+  }
+
+  .hero h1 {
+    font-size: clamp(36px, 11vw, 52px);
+  }
+
+  .intro {
+    font-size: 12px;
+    margin-top: 25px;
+  }
+
+  .desktopBreak { display: none; }
+
+  .heroActions {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .primaryButton, .secondaryButton {
+    width: 210px;
+  }
+
+  .standards {
+    top: 560px;
+  }
+}

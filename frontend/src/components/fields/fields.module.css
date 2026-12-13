@@ -1,0 +1,82 @@
+.inputGroup {
+  margin-bottom: 16px;
+}
+
+.fieldLabel {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #56758a;
+}
+
+.fieldShell {
+  position: relative;
+  background: #ffffff;
+  border-radius: 8px;
+  border: 1.5px solid var(--line);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.fieldShell.focused {
+  border-color: #72afc2;
+  box-shadow: 0 0 0 3px rgba(114, 175, 194, 0.12);
+}
+
+.fieldShell.invalid {
+  border-color: rgba(174, 61, 61, 0.8);
+}
+
+.fieldShell input,
+.fieldShell textarea,
+.fieldShell select {
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--heading);
+  padding: 11px 14px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.fieldShell input::placeholder,
+.fieldShell textarea::placeholder {
+  color: #a0b5c0;
+}
+
+.fieldShell textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+
+.fieldShell select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--body) 50%), linear-gradient(135deg, var(--body) 50%, transparent 50%);
+  background-position: calc(100% - 16px) calc(50% - 2px), calc(100% - 10px) calc(50% - 2px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 32px;
+}
+
+.passwordToggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  padding: 3px 4px;
+}
+
+.fieldError {
+  margin: 6px 0 0;
+  color: var(--error);
+  font-size: 12px;
+  line-height: 1.4;
+}

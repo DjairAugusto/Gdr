@@ -1,0 +1,30 @@
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--card);
+  font-size: 14px;
+  font-weight: 600;
+  position: relative;
+  z-index: 1;
+}
+
+.brandDark {
+  color: var(--heading);
+  font-size: 12px;
+  gap: 8px;
+}
+
+.brandDark .mark {
+  width: 17px;
+  height: 17px;
+}
+
+.mark {
+  width: 24px;
+  height: 24px;
+  display: block;
+  flex: 0 0 auto;
+  object-fit: cover;
+  object-position: center;
+}

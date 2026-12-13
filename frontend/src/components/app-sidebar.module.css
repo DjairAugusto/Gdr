@@ -1,0 +1,10 @@
+.sidebar { width: 235px; min-height: 100vh; flex: 0 0 235px; padding: 24px 15px 20px; display: flex; flex-direction: column; background: #0b303d; color: #a7c1c9; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; color: #f2f7f8; font-size: 15px; font-weight: 700; text-decoration: none; }
+.brandMark { width: 19px; height: 19px; display: grid; place-items: center; border: 1px solid #a7c1c9; border-radius: 50%; color: #e7f0f2; font-size: 11px; }
+.navigation { margin-top: 30px; }
+.group { margin-bottom: 24px; }
+.groupLabel { margin: 0 8px 9px; color: #5c838e; font-size: 10px; font-weight: 600; }
+.item { min-height: 36px; display: flex; align-items: center; gap: 10px; padding: 0 9px; border-radius: 9px; color: #9ab7c0; font-size: 13px; font-weight: 500; text-decoration: none; transition: background 160ms ease, color 160ms ease; }
+.item:hover, .active { background: #234958; color: #f4f8f9; }
+.icon { width: 16px; height: 16px; flex: 0 0 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 760px) { .sidebar { width: 68px; flex-basis: 68px; padding-inline: 10px; } .brand { justify-content: center; padding: 0; } .brand > span:last-child, .groupLabel, .item span { display: none; } .item { justify-content: center; padding: 0; } }

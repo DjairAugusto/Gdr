@@ -1,0 +1,67 @@
+name: drdados-backend
+
+services:
+  app:
+    build:
+      context: ./src
+      dockerfile: ../docker/Dockerfile
+    container_name: drdados_app
+    working_dir: /var/www
+    restart: unless-stopped
+    command: sh -c "php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000"
+    volumes:
+      - ./src:/var/www
+      - /var/www/vendor
+    ports:
+      - "80:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - drdados_network
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: drdados_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: drdados
+      POSTGRES_PASSWORD: drdados
+      POSTGRES_DB: drdados
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U drdados -d drdados"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - drdados_network
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: drdados_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - drdados_network
+
+volumes:
+  pgdata:
+    name: drdados_pgdata
+  pgadmin_data:
+    name: drdados_pgadmin_data
+
+networks:
+  drdados_network:
+    driver: bridge

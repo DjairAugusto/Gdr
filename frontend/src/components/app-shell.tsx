@@ -1,0 +1,14 @@
+import type { ReactNode } from "react";
+
+import type { SessionUser } from "@/lib/dal";
+
+import { AppSidebar } from "./app-sidebar";
+import styles from "./app-shell.module.css";
+
+export function AppShell({ user, children }: { user: SessionUser; children: ReactNode }) {
+  return <div className={styles.shell}><AppSidebar /><div className={styles.workspace}>
+    <header className={styles.header}><div className={styles.organization}><span className={styles.organizationIcon}>▦</span><strong>Companhia Brasileira de Locação</strong><span className={styles.status}>Tenant ativo</span></div>
+      <div className={styles.profile}><div className={styles.profileText}><strong>{user.name}</strong><span>{user.papel?.nome ?? "Gestor executivo"}</span></div><span className={styles.profileAvatar}>{user.name.slice(0, 2).toUpperCase()}</span><span className={styles.chevron} aria-hidden="true">⌄</span></div>
+    </header><main className={styles.content}>{children}</main>
+  </div></div>;
+}

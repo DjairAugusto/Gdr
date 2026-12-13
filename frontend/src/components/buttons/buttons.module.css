@@ -1,0 +1,43 @@
+.primaryBtn,
+.secondaryBtn {
+  border: 0;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.primaryBtn {
+  background: var(--button);
+  color: var(--button-text);
+  width: 100%;
+  padding: 13px 16px;
+  font-size: 15px;
+}
+
+.secondaryBtn {
+  background: rgba(13, 47, 61, 0.08);
+  color: var(--heading);
+  border: 1px solid rgba(31, 66, 82, 0.14);
+  width: 100%;
+  padding: 13px 16px;
+  font-size: 15px;
+}
+
+.primaryBtn:hover,
+.secondaryBtn:hover {
+  opacity: 0.9;
+}
+
+.backBtn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(13, 47, 61, 0.08);
+  color: var(--heading);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 13px 16px;
+}

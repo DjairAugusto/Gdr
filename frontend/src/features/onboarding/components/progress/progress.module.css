@@ -1,0 +1,60 @@
+.stepProgress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.stepDots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stepDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(74, 99, 112, 0.4);
+  display: inline-block;
+}
+
+.stepDot.active {
+  background: var(--button);
+  box-shadow: 0 0 0 3px rgba(13, 47, 61, 0.12);
+}
+
+.stepDot.done {
+  background: rgba(13, 47, 61, 0.7);
+}
+
+.stepCounter {
+  font-size: 11px;
+  color: var(--body);
+  font-weight: 600;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(13, 47, 61, 0.06);
+  margin-top: 18px;
+  color: var(--body);
+}
+
+.breadcrumbItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.breadcrumbSeparator {
+  color: rgba(61, 93, 112, 0.75);
+  font-size: 15px;
+}
