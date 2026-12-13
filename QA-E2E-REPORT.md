@@ -20,6 +20,7 @@ Os fluxos principais de login, painel, estrutura, maturidade, iniciativas, polí
 | Média | Estrutura — exclusão de área | Excluir a área de QA que tem avaliação de maturidade retorna “Server Error”; a área continua cadastrada. A FK de maturidade impede apagar a área. A correção local converte a violação de FK em HTTP 409, sem apagar dados vinculados. |
 | Média | Políticas — histórico | Após criar a versão 1.1, o histórico exibiu duas entradas para a versão 1.0. A criação inicial e a aprovação gravavam a mesma versão separadamente. |
 | Média | Sessão/logout | Não foi encontrado controle interativo de sair no cabeçalho ou na navegação; não foi possível validar o fluxo de logout pela interface. A ação local foi adicionada ao cabeçalho. |
+| Média | Dashboard — rótulos do radar | Nomes longos das dimensões ultrapassavam os limites do SVG e ficavam cortados ou sobrepostos ao card lateral. A correção local amplia a área de desenho e quebra rótulos longos em linhas. |
 | Configuração | Convite de usuário | O convite foi registrado, mas a interface informou que não houve envio de e-mail. A entrega depende da configuração de e-mail/SMTP e da URL pública usada no convite. |
 
 ### Comportamento esperado confirmado
@@ -50,6 +51,6 @@ O ativo e o domínio temporários foram removidos com sucesso. Não foi possíve
 
 ## Correções preparadas no repositório
 
-As correções para os seis defeitos de aplicação foram implementadas localmente: relação de área do sistema de IA, tratamento de IDs temporários em perguntas, method override na edição multipart de política, resposta HTTP 409 ao tentar excluir área vinculada, atualização idempotente do histórico com unicidade por política/versão e ação de logout na interface. A migration remove duplicatas de versão mantendo a entrada mais recente antes de criar a restrição única. Elas ainda precisam ser implantadas para que o resultado do QA no deploy possa ser atualizado.
+As correções para os sete defeitos de aplicação foram implementadas localmente: relação de área do sistema de IA, tratamento de IDs temporários em perguntas, method override na edição multipart de política, resposta HTTP 409 ao tentar excluir área vinculada, atualização idempotente do histórico com unicidade por política/versão, ação de logout na interface e rótulos do radar responsivos e sem transbordamento. A migration remove duplicatas de versão mantendo a entrada mais recente antes de criar a restrição única. Elas ainda precisam ser implantadas para que o resultado do QA no deploy possa ser atualizado.
 
 A entrega de convites continua dependendo das variáveis de ambiente de SMTP e `FRONTEND_URL` no ambiente publicado; nenhuma credencial ou configuração de produção foi alterada.

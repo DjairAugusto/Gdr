@@ -18,6 +18,26 @@ function formatScore(score: number | null): string {
   return score === null ? "—" : score.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
+function wrapRadarLabel(label: string): string[] {
+  const words = label.split(/\s+/);
+  const lines: string[] = [];
+  let line = "";
+
+  for (const word of words) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (line && candidate.length > 18) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = candidate;
+    }
+  }
+
+  if (line) lines.push(line);
+
+  return lines;
+}
+
 function formatAssessmentDate(date: string | null): string {
   if (!date) return "Sem avaliação";
 
@@ -61,9 +81,9 @@ function buildRadarSeries(dimensions: DashboardDimension[], areas: DashboardArea
 }
 
 function RadarChart({ dimensions, series }: { dimensions: DashboardDimension[]; series: RadarSeries[] }) {
-  const centerX = 220;
-  const centerY = 180;
-  const radius = 140;
+  const centerX = 280;
+  const centerY = 230;
+  const radius = 150;
   const angleFor = (index: number) => (index / dimensions.length) * Math.PI * 2 - Math.PI / 2;
   const pointFor = (index: number, value: number, extraRadius = 0) => {
     const angle = angleFor(index);
@@ -76,7 +96,7 @@ function RadarChart({ dimensions, series }: { dimensions: DashboardDimension[]; 
   return (
     <svg
       className={styles.radar}
-      viewBox="0 0 440 360"
+      viewBox="0 0 560 460"
       role="img"
       aria-label="Gráfico radar de maturidade consolidada e por área"
     >
@@ -85,16 +105,27 @@ function RadarChart({ dimensions, series }: { dimensions: DashboardDimension[]; 
       ))}
       {dimensions.map((dimension, index) => {
         const [x2, y2] = pointFor(index, 5).split(",");
-        const [labelXText, labelYText] = pointFor(index, 5, 24).split(",");
+        const [labelXText, labelYText] = pointFor(index, 5, 20).split(",");
         const labelX = Number(labelXText);
         const labelY = Number(labelYText);
         const anchor = labelX < centerX - 10 ? "end" : labelX > centerX + 10 ? "start" : "middle";
+        const lines = wrapRadarLabel(dimension.name);
+        const lineHeight = 13;
+        const firstLineOffset = -((lines.length - 1) * lineHeight) / 2;
 
         return (
           <g key={dimension.id}>
             <line className={styles.axis} x1={centerX} y1={centerY} x2={x2} y2={y2} />
             <text className={styles.axisLabel} x={labelX} y={labelY} textAnchor={anchor}>
-              {dimension.name}
+              {lines.map((line, lineIndex) => (
+                <tspan
+                  key={`${dimension.id}-${lineIndex}`}
+                  x={labelX}
+                  dy={lineIndex === 0 ? firstLineOffset : lineHeight}
+                >
+                  {line}
+                </tspan>
+              ))}
             </text>
           </g>
         );
