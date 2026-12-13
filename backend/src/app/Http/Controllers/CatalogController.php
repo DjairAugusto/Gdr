@@ -7,6 +7,7 @@ use App\Models\Ativo;
 use App\Models\Dominio;
 use App\Models\EventoAuditoria;
 use App\Models\User;
+use App\Support\RolePermissions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -18,8 +19,11 @@ class CatalogController extends Controller
     public function index(Request $request): JsonResponse
     {
         $organizationId = $this->organizationId($request);
-        $areas = Area::query()
-            ->where('organizacao_id', $organizationId)
+        $user = $request->user();
+        $areas = $this->restrictToAssignedArea(
+            Area::query()->where('organizacao_id', $organizationId),
+            $user,
+        )
             ->with([
                 'usuario:id,name',
                 'dominios' => static fn ($query) => $query->orderBy('nome'),
@@ -51,11 +55,13 @@ class CatalogController extends Controller
                     ])->values(),
                 ])->values(),
             ])->values(),
-            'members' => User::query()
-                ->where('organizacao_id', $organizationId)
-                ->where('ativo', true)
-                ->orderBy('name')
-                ->get(['id', 'name']),
+            'members' => RolePermissions::allows($user, RolePermissions::AREAS_MANAGE)
+                ? User::query()
+                    ->where('organizacao_id', $organizationId)
+                    ->where('ativo', true)
+                    ->orderBy('name')
+                    ->get(['id', 'name'])
+                : [],
         ]);
     }
 
@@ -133,6 +139,8 @@ class CatalogController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
         ]);
+        $this->assertAreaAccess($request, (int) $data['area_id']);
+
         $domain = Dominio::create([
             'area_id' => $data['area_id'],
             'nome' => $data['name'],
@@ -149,6 +157,8 @@ class CatalogController extends Controller
         $domain = Dominio::query()
             ->whereHas('area', static fn (Builder $query) => $query->where('organizacao_id', $organizationId))
             ->findOrFail($domainId);
+        $this->assertAreaAccess($request, (int) $domain->area_id);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
@@ -165,6 +175,8 @@ class CatalogController extends Controller
         $domain = Dominio::query()
             ->whereHas('area', static fn (Builder $query) => $query->where('organizacao_id', $organizationId))
             ->findOrFail($domainId);
+        $this->assertAreaAccess($request, (int) $domain->area_id);
+
         $name = $domain->nome;
         $domain->delete();
         EventoAuditoria::record($request->user(), 'Excluir', 'Estrutura', 'Dominio', $domainId, 'Domínio excluído: '.$name);
@@ -176,6 +188,7 @@ class CatalogController extends Controller
     {
         $organizationId = $this->organizationId($request);
         $data = $request->validate($this->assetRules($organizationId));
+        $this->assertAreaAccess($request, (int) $data['area_id']);
         $this->assertDomainBelongsToArea((int) $data['domain_id'], (int) $data['area_id'], $organizationId);
 
         $asset = Ativo::create([
@@ -202,7 +215,9 @@ class CatalogController extends Controller
         $asset = Ativo::query()
             ->whereHas('area', static fn (Builder $query) => $query->where('organizacao_id', $organizationId))
             ->findOrFail($assetId);
+        $this->assertAreaAccess($request, (int) $asset->area_id);
         $data = $request->validate($this->assetRules($organizationId));
+        $this->assertAreaAccess($request, (int) $data['area_id']);
         $this->assertDomainBelongsToArea((int) $data['domain_id'], (int) $data['area_id'], $organizationId);
         $asset->update([
             'area_id' => $data['area_id'],
@@ -227,6 +242,8 @@ class CatalogController extends Controller
         $asset = Ativo::query()
             ->whereHas('area', static fn (Builder $query) => $query->where('organizacao_id', $organizationId))
             ->findOrFail($assetId);
+        $this->assertAreaAccess($request, (int) $asset->area_id);
+
         $name = $asset->nome;
         $asset->delete();
         EventoAuditoria::record($request->user(), 'Excluir', 'Dados', 'Ativo', $assetId, 'Ativo excluído: '.$name);

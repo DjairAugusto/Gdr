@@ -24,8 +24,11 @@ class InitiativeController extends Controller
     public function index(Request $request): JsonResponse
     {
         $organizationId = $this->organizationId($request);
-        $initiatives = Iniciativa::query()
-            ->whereHas('usuario', static fn (Builder $query) => $query->where('organizacao_id', $organizationId))
+        $initiatives = $this->restrictToAssignedArea(
+            Iniciativa::query()
+                ->whereHas('usuario', static fn (Builder $query) => $query->where('organizacao_id', $organizationId)),
+            $request->user(),
+        )
             ->with(['area:id,nome', 'usuario:id,name', 'etapas:id,iniciativa_id,descricao,status'])
             ->orderByDesc('updated_at')
             ->get();
@@ -50,6 +53,7 @@ class InitiativeController extends Controller
             'tasks' => ['present', 'array'],
             'tasks.*' => ['required', 'string', 'max:255'],
         ]);
+        $this->assertAreaAccess($request, (int) $data['area_id']);
 
         $initiative = DB::transaction(function () use ($data, $request): Iniciativa {
             $initiative = Iniciativa::create([
@@ -92,6 +96,7 @@ class InitiativeController extends Controller
             ->whereKey($initiativeId)
             ->whereHas('usuario', static fn (Builder $query) => $query->where('organizacao_id', $organizationId))
             ->firstOrFail();
+        $this->assertAreaAccess($request, (int) $initiative->area_id);
 
         $data = $request->validate([
             'status' => ['required', Rule::in(array_keys(self::STATUSES))],

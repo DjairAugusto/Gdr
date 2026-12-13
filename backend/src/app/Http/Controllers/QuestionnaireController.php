@@ -17,8 +17,10 @@ class QuestionnaireController extends Controller
     public function index(Request $request): JsonResponse
     {
         $organizationId = $this->organizationId($request);
-        $areas = Area::query()
-            ->where('organizacao_id', $organizationId)
+        $areas = $this->restrictToAssignedArea(
+            Area::query()->where('organizacao_id', $organizationId),
+            $request->user(),
+        )
             ->orderBy('nome')
             ->get(['id', 'nome']);
         $dimensions = Dimensao::query()
@@ -53,6 +55,7 @@ class QuestionnaireController extends Controller
     {
         $organizationId = $this->organizationId($request);
         $data = $this->validatedQuestions($request, $organizationId, true);
+        $this->assertAreaAccess($request, (int) $data['area_id']);
 
         $questionnaire = DB::transaction(function () use ($data, $organizationId, $request): Questionario {
             $area = Area::query()
@@ -86,6 +89,8 @@ class QuestionnaireController extends Controller
         $questionnaire = Questionario::query()
             ->where('organizacao_id', $organizationId)
             ->findOrFail($questionnaireId);
+        $this->assertAreaAccess($request, (int) $questionnaire->area_id);
+
         $data = $this->validatedQuestions($request, $organizationId, false);
 
         DB::transaction(function () use ($questionnaire, $data, $request): void {

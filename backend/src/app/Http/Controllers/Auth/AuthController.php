@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\EventoAuditoria;
 use App\Models\User;
+use App\Support\RolePermissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -25,14 +26,14 @@ class AuthController extends Controller
 
         return response()->json([
             'access_token' => $token,
-            'user' => $user->load(['papel', 'organizacao:id,nome']),
+            'user' => $this->userPayload($user),
         ]);
     }
 
     public function me(Request $request): JsonResponse
     {
         return response()->json([
-            'user' => $request->user()->load(['papel', 'organizacao:id,nome']),
+            'user' => $this->userPayload($request->user()),
         ]);
     }
 
@@ -42,5 +43,14 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
 
         return response()->json(null, 204);
+    }
+
+    private function userPayload(User $user): array
+    {
+        $user->loadMissing(['papel', 'organizacao:id,nome']);
+
+        return array_merge($user->toArray(), [
+            'permissions' => RolePermissions::permissionsFor($user),
+        ]);
     }
 }

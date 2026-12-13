@@ -1,8 +1,9 @@
 import "server-only";
 
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
+import { PERMISSIONS, hasPermission, type Permission } from "@/lib/permissions";
 import {
   ACCESS_TOKEN_COOKIE,
   AUTH_DISABLED,
@@ -15,6 +16,7 @@ export type SessionUser = {
   email: string;
   papel: { id: number; nome: string };
   organizacao: { id: number; nome: string } | null;
+  permissions: Permission[];
 };
 
 export type ApiActionResult<T> =
@@ -135,6 +137,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
       email: "desativado@frontend.local",
       papel: { id: 0, nome: "CDO / Gestor Executivo" },
       organizacao: { id: 0, nome: "Companhia Brasileira de Locação" },
+      permissions: Object.values(PERMISSIONS),
     };
   }
 
@@ -157,6 +160,16 @@ export async function requireSessionUser(): Promise<SessionUser> {
 
   if (!user) {
     redirect("/login");
+  }
+
+  return user;
+}
+
+export async function requirePermission(permission: Permission): Promise<SessionUser> {
+  const user = await requireSessionUser();
+
+  if (!hasPermission(user.permissions, permission)) {
+    notFound();
   }
 
   return user;

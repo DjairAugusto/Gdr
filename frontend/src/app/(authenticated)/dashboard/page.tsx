@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { api } from "@/lib/dal";
+import { api, requirePermission } from "@/lib/dal";
+import { hasPermission, PERMISSIONS } from "@/lib/permissions";
 import type { DashboardArea, DashboardData, DashboardDimension } from "@/lib/types";
 
 import styles from "./dashboard.module.css";
@@ -155,6 +156,7 @@ export default async function DashboardPage({
 }: {
   searchParams?: { teamInvitation?: string };
 }) {
+  const currentUser = await requirePermission(PERMISSIONS.dashboardView);
   const data = await api<DashboardData>("/dashboard");
   const scoredDimensions = data.maturity.dimensions.filter(
     (dimension): dimension is DashboardDimension & { score: number } => dimension.score !== null
@@ -256,9 +258,11 @@ export default async function DashboardPage({
             ) : (
               <DashboardEmptyState>Nenhuma dimensão avaliada ainda.</DashboardEmptyState>
             )}
-            <Link href="/maturidade" className={styles.reportLink}>
-              Ver avaliações <span aria-hidden="true">↗</span>
-            </Link>
+            {hasPermission(currentUser.permissions, PERMISSIONS.maturityView) && (
+              <Link href="/maturidade" className={styles.reportLink}>
+                Ver avaliações <span aria-hidden="true">↗</span>
+              </Link>
+            )}
           </article>
         </div>
       </div>

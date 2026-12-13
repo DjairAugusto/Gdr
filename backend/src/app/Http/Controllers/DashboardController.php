@@ -10,6 +10,7 @@ use App\Models\Iniciativa;
 use App\Models\Maturidade;
 use App\Models\Organizacao;
 use App\Models\Politica;
+use App\Support\RolePermissions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -29,16 +30,25 @@ class DashboardController extends Controller
             ], 422);
         }
 
-        $dimensoes = Dimensao::query()
-            ->where('organizacao_id', $organizacaoId)
-            ->orderBy('nome')
-            ->get(['id', 'nome']);
+        $canViewStructure = RolePermissions::allows($user, RolePermissions::STRUCTURE_VIEW);
+        $canViewMaturity = RolePermissions::allows($user, RolePermissions::MATURITY_VIEW);
+        $canViewInitiatives = RolePermissions::allows($user, RolePermissions::INITIATIVES_VIEW);
+        $canViewPolicies = RolePermissions::allows($user, RolePermissions::POLICIES_VIEW);
 
-        $areas = Area::query()
+        $dimensoes = $canViewMaturity ? Dimensao::query()
             ->where('organizacao_id', $organizacaoId)
-            ->with('usuario:id,name')
             ->orderBy('nome')
-            ->get(['id', 'organizacao_id', 'user_id', 'nome']);
+            ->get(['id', 'nome']) : collect();
+
+        $areas = $canViewStructure
+            ? $this->restrictToAssignedArea(
+                Area::query()->where('organizacao_id', $organizacaoId),
+                $user,
+            )
+                ->with('usuario:id,name')
+                ->orderBy('nome')
+                ->get(['id', 'organizacao_id', 'user_id', 'nome'])
+            : collect();
 
         $maturidades = Maturidade::query()
             ->where('organizacao_id', $organizacaoId)
@@ -84,12 +94,15 @@ class DashboardController extends Controller
             ];
         })->values();
 
-        $iniciativas = static function () use ($organizacaoId) {
-            return Iniciativa::query()->whereHas(
-                'usuario',
-                static function (Builder $query) use ($organizacaoId): void {
-                    $query->where('organizacao_id', $organizacaoId);
-                }
+        $iniciativas = function () use ($organizacaoId, $user) {
+            return $this->restrictToAssignedArea(
+                Iniciativa::query()->whereHas(
+                    'usuario',
+                    static function (Builder $query) use ($organizacaoId): void {
+                        $query->where('organizacao_id', $organizacaoId);
+                    }
+                ),
+                $user,
             );
         };
         $politicas = static function () use ($organizacaoId) {
@@ -101,12 +114,15 @@ class DashboardController extends Controller
             );
         };
 
-        $ativosDaOrganizacao = static function () use ($organizacaoId) {
-            return Ativo::query()->whereHas(
+        $ativosDaOrganizacao = function () use ($organizacaoId, $user) {
+            return $this->restrictToAssignedArea(
+                Ativo::query()->whereHas(
                 'area',
                 static function (Builder $query) use ($organizacaoId): void {
                     $query->where('organizacao_id', $organizacaoId);
                 }
+                ),
+                $user,
             );
         };
 
@@ -116,24 +132,19 @@ class DashboardController extends Controller
                 'name' => $organizacao->nome,
             ],
             'summary' => [
-                'areas_count' => $areas->count(),
-                'domains_count' => Dominio::query()->whereHas(
-                    'area',
-                    static function (Builder $query) use ($organizacaoId): void {
-                        $query->where('organizacao_id', $organizacaoId);
-                    }
-                )->count(),
-                'assets_count' => $ativosDaOrganizacao()->count(),
-                'sensitive_assets_count' => $ativosDaOrganizacao()->where('sensibilidade', 'Sensivel')->count(),
-                'published_policies_count' => $politicas()->where('status', 'Publicada')->count(),
-                'policies_in_review_count' => $politicas()->where('status', 'Em Revisao')->count(),
-                'completed_initiatives_count' => $iniciativas()->where('status', 'Concluida')->count(),
-                'non_cancelled_initiatives_count' => $iniciativas()->where('status', '!=', 'Cancelada')->count(),
+                'areas_count' => $canViewStructure ? $areas->count() : 0,
+                'domains_count' => $canViewStructure ? Dominio::query()->whereIn('area_id', $areas->pluck('id'))->count() : 0,
+                'assets_count' => $canViewStructure ? $ativosDaOrganizacao()->count() : 0,
+                'sensitive_assets_count' => $canViewStructure ? $ativosDaOrganizacao()->where('sensibilidade', 'Sensivel')->count() : 0,
+                'published_policies_count' => $canViewPolicies ? $politicas()->where('status', 'Publicada')->count() : 0,
+                'policies_in_review_count' => $canViewPolicies ? $politicas()->where('status', 'Em Revisao')->count() : 0,
+                'completed_initiatives_count' => $canViewInitiatives ? $iniciativas()->where('status', 'Concluida')->count() : 0,
+                'non_cancelled_initiatives_count' => $canViewInitiatives ? $iniciativas()->where('status', '!=', 'Cancelada')->count() : 0,
             ],
             'maturity' => [
-                'overall_score' => $media($maturidades),
-                'dimensions' => $dimensoesPainel,
-                'areas' => $areasPainel,
+                'overall_score' => $canViewMaturity ? $media($maturidades) : null,
+                'dimensions' => $canViewMaturity ? $dimensoesPainel : [],
+                'areas' => $canViewMaturity ? $areasPainel : [],
             ],
         ]);
     }

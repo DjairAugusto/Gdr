@@ -55,7 +55,7 @@ function AreaCard({
   );
 }
 
-export function MaturityScreen({ initialData }: { initialData: MaturityData }) {
+export function MaturityScreen({ initialData, canManage }: { initialData: MaturityData; canManage: boolean }) {
   const [data, setData] = useState(initialData);
   const [areaId, setAreaId] = useState(initialData.areas[0]?.id ?? 0);
   const [dimensionIndex, setDimensionIndex] = useState(0);
@@ -170,6 +170,7 @@ export function MaturityScreen({ initialData }: { initialData: MaturityData }) {
                     type="button"
                     className={`${styles.scaleOption} ${currentAnswer === value ? styles.scaleOptionSelected : ""}`}
                     onClick={() => answer(value)}
+                    disabled={!canManage}
                     role="radio"
                     aria-checked={currentAnswer === value}
                   >
@@ -182,9 +183,9 @@ export function MaturityScreen({ initialData }: { initialData: MaturityData }) {
             </div>
 
             <div className={styles.scaleLine} />
-            <button type="button" className={styles.nextButton} onClick={nextDimension} disabled={isSaving}>
+            {canManage ? <button type="button" className={styles.nextButton} onClick={nextDimension} disabled={isSaving}>
               {isSaving ? "Salvando..." : dimensionIndex === dimensions.length - 1 ? "Registrar avaliação" : "Próxima dimensão"} <ArrowIcon />
-            </button>
+            </button> : <p className={styles.savedMessage}>Seu perfil pode consultar as avaliações, mas não alterá-las.</p>}
             {saved && <p className={styles.savedMessage} role="status">Avaliação salva para {area.name}.</p>}
             {error && <p className={styles.savedMessage} role="alert">{error}</p>}
           </article>
@@ -194,7 +195,7 @@ export function MaturityScreen({ initialData }: { initialData: MaturityData }) {
               <h2>Progresso</h2>
               <strong>{answeredCount}/{dimensions.length}</strong>
             </div>
-            <button type="button" className={styles.resumeButton} onClick={() => jumpToDimension(0)}>▣ &nbsp; Partir da última avaliação</button>
+            {canManage && <button type="button" className={styles.resumeButton} onClick={() => jumpToDimension(0)}>▣ &nbsp; Partir da última avaliação</button>}
             <div className={styles.dimensionList}>
               {dimensions.map((item, index) => {
                 const answered = Boolean(areaAnswers[item.id]);
@@ -208,9 +209,9 @@ export function MaturityScreen({ initialData }: { initialData: MaturityData }) {
                 );
               })}
             </div>
-            <button type="button" className={styles.registerButton} onClick={persistAssessment} disabled={isSaving}>
+            {canManage && <button type="button" className={styles.registerButton} onClick={persistAssessment} disabled={isSaving}>
               {isSaving ? "Salvando..." : `Registrar (${pendingCount} pendentes)`}
-            </button>
+            </button>}
             <p className={styles.progressHint}>Atalhos: <kbd>1</kbd>-<kbd>5</kbd> respondem, <kbd>↑</kbd> <kbd>↓</kbd></p>
           </aside>
         </div>

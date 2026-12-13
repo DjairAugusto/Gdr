@@ -4,9 +4,49 @@
 
 - Ambiente: deploy publicado em `https://05qyww2htdfd1fz7qbelayi2.187.53.99.241.sslip.io`
 - A validação foi feita pela interface web autenticada, usando a conta de teste fornecida.
-- Nenhum código ou configuração do deploy foi alterado durante esta rodada.
+- Nenhum código ou configuração do deploy foi alterado; as alterações desta rodada foram somente dados criados pela interface e estão listadas abaixo.
 
-## Resultado
+## Atualização — reteste pós-publicação e permissões (13/12/2026)
+
+Esta seção é o resultado mais recente e prevalece sobre as observações da primeira rodada abaixo.
+
+### Reteste do deploy
+
+- As nove rotas autenticadas (`/dashboard`, `/estrutura`, `/maturidade`, `/iniciativas`, `/politicas`, `/governanca-ia`, `/auditoria`, `/usuarios` e `/questionarios`) responderam HTTP 200 e renderizaram seus títulos sem mensagens de erro de Server Components.
+- O fluxo de aprovação da política QA concluiu; após criar uma versão nova (v1.1 em rascunho), o histórico continuou exibindo exatamente uma entrada v1.0.
+- O botão “Sair” encerrou a sessão e redirecionou para `/login`.
+- Os fluxos anteriormente retestados após publicação — Governança de IA, salvamento de pergunta, edição de política e conflito ao excluir área vinculada — permaneceram funcionais.
+
+### Permissões observadas antes da implementação local
+
+Os perfis cadastrados pelo `PapelSeeder` são: CDO / Comitê de Governança, Data Owner / Data Steward, DPO / Compliance, Engenharia/Ciência de Dados, Qualidade/TI, Auditoria e Visitante.
+
+**Lacuna identificada naquela revisão:** havia autorização explícita por perfil apenas para convidar/alterar usuários; as demais rotas exigiam usuário autenticado e ativo, sem matriz de CRUD. Na aprovação de políticas, já existia também a restrição pelo nome ou e-mail do aprovador configurado. A lacuna foi tratada na implementação local descrita abaixo.
+
+## Atualização — matriz de permissões implementada localmente (13/12/2026)
+
+Esta alteração está no repositório, mas ainda **não foi commitada nem publicada**. A validação executada nesta etapa foi apenas do frontend; não foi possível executar o backend ou testar o deploy.
+
+| Perfil | Acesso definido |
+|---|---|
+| CDO / Comitê de Governança | Todas as permissões, incluindo gerenciamento de áreas e usuários e revisão de políticas. |
+| Data Owner / Data Steward | Gerencia domínios, ativos, maturidade, iniciativas e questionários; consulta estrutura, políticas e IA. Limitado à área atribuída. |
+| DPO / Compliance | Consulta estrutura, maturidade, iniciativas e questionários; gerencia/revisa políticas, gerencia sistemas de IA e consulta auditoria. |
+| Engenharia/Ciência de Dados | Gerencia ativos, iniciativas e sistemas de IA; consulta estrutura e maturidade. Limitado à área atribuída. |
+| Qualidade/TI | Gerencia ativos, maturidade, iniciativas e questionários; consulta estrutura, políticas e IA. Limitado à área atribuída. |
+| Auditoria | Consulta painel, estrutura, maturidade, iniciativas, políticas, IA, questionários e trilha de auditoria; sem mutações. |
+| Visitante | Acesso somente ao painel executivo. |
+
+As permissões são verificadas no backend por rota e no escopo de área dos perfis operacionais; a interface também esconde ou desabilita ações sem autorização. Testes automatizados de matriz, escopo de área e respostas 403 foram adicionados ao backend, mas **não executados** porque o PHP/backend não está disponível neste ambiente. O frontend passou em `npm run typecheck` e `npm run build`; o build mantém três avisos de lint pré-existentes. A matriz precisa ser validada após o próximo deploy.
+
+### Contas de QA e conteúdo demonstrativo criados
+
+- Foram criados sete convites de QA, um para cada perfil, com endereços reservados `@example.invalid`, todos associados à área `QA E2E AREA 20261213`. Permanecem **inativos**, aguardando definição de senha pelo convite; não foi possível autenticar com esses usuários e, conforme sua orientação, a validação de permissões foi feita pela inspeção do código.
+- Foram criadas quatro áreas demonstrativas, com responsável exibido como `teste`: `Governança Corporativa`, `Dados e Analytics`, `Tecnologia e Segurança` e `Operações e Pessoas`.
+- Foram criados dois domínios em cada área (oito domínios ao todo), com descrições demonstrativas. A persistência foi confirmada após recarregar a página.
+- Não foram criados ativos. Assim, os domínios ainda mostram “Nenhum ativo neste domínio” até que ativos sejam cadastrados.
+
+## Resultado da primeira rodada (antes do reteste pós-publicação)
 
 Os fluxos principais de login, painel, estrutura, maturidade, iniciativas, políticas, auditoria e administração foram exercitados. Há falhas que impedem concluir a validação como aprovada; os itens confirmados e bloqueios estão abaixo.
 
@@ -49,8 +89,8 @@ Os fluxos principais de login, painel, estrutura, maturidade, iniciativas, polí
 
 O ativo e o domínio temporários foram removidos com sucesso. Não foi possível remover pela interface os outros registros de teste listados acima.
 
-## Correções preparadas no repositório
+## Correções e implantação
 
-As correções para os sete defeitos de aplicação foram implementadas localmente: relação de área do sistema de IA, tratamento de IDs temporários em perguntas, method override na edição multipart de política, resposta HTTP 409 ao tentar excluir área vinculada, atualização idempotente do histórico com unicidade por política/versão, ação de logout na interface e rótulos do radar responsivos e sem transbordamento. A migration remove duplicatas de versão mantendo a entrada mais recente antes de criar a restrição única. Elas ainda precisam ser implantadas para que o resultado do QA no deploy possa ser atualizado.
+As correções para os sete defeitos de aplicação foram implementadas no repositório: relação de área do sistema de IA, tratamento de IDs temporários em perguntas, method override na edição multipart de política, resposta HTTP 409 ao tentar excluir área vinculada, atualização idempotente do histórico com unicidade por política/versão, ação de logout na interface e rótulos do radar responsivos e sem transbordamento. A migration remove duplicatas de versão mantendo a entrada mais recente antes de criar a restrição única. O reteste acima confirmou no deploy os fluxos correspondentes que puderam ser exercitados.
 
 A entrega de convites continua dependendo das variáveis de ambiente de SMTP e `FRONTEND_URL` no ambiente publicado; nenhuma credencial ou configuração de produção foi alterada.

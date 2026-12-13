@@ -21,9 +21,11 @@ function formatDate(value: string | null) {
 export function InitiativesScreen({
   initialInitiatives,
   areas,
+  canManage,
 }: {
   initialInitiatives: InitiativeData[];
   areas: CatalogArea[];
+  canManage: boolean;
 }) {
   const [initiativeItems, setInitiativeItems] = useState(initialInitiatives);
   const [filter, setFilter] = useState<(typeof filters)[number]>("Todas");
@@ -77,7 +79,7 @@ export function InitiativesScreen({
     <section className={styles.page} aria-label="Iniciativas de melhoria e roadmap">
       <header className={styles.pageHeader}>
         <div><p className={styles.eyebrow}>Etapa 3 · Plano de ação</p><h1>Iniciativas de melhoria e roadmap</h1><p className={styles.description}>Planeje os programas que apoiam a evolução da governança, com responsáveis, cronograma e status.</p></div>
-        <button type="button" className={styles.primaryButton} onClick={() => setIsModalOpen(true)} disabled={areas.length === 0}>+ Nova iniciativa</button>
+        {canManage && <button type="button" className={styles.primaryButton} onClick={() => setIsModalOpen(true)} disabled={areas.length === 0}>+ Nova iniciativa</button>}
       </header>
 
       {error && <p role="alert" className={styles.detailNote}>{error}</p>}
@@ -88,16 +90,16 @@ export function InitiativesScreen({
       <div className={styles.contentGrid}>
         <div>
           <div className={styles.summaryGrid}>{[["Total", initiativeItems.length], ["Em andamento", totalByStatus("Em andamento")], ["Planejadas", totalByStatus("Planejada")], ["Concluídas", totalByStatus("Concluída")], ["Canceladas", totalByStatus("Cancelada")]].map(([label, count]) => <div key={label} className={styles.summaryCard}><strong>{count}</strong><span>{label}</span><small>iniciativas</small></div>)}</div>
-          <div className={styles.initiativeList}>{visibleInitiatives.map((initiative) => <div key={initiative.id} role="button" tabIndex={0} className={`${styles.initiativeRow} ${selected?.id === initiative.id ? styles.selectedRow : ""}`} onClick={() => setSelectedId(initiative.id)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") setSelectedId(initiative.id); }}><div className={styles.titleCell}><strong>{initiative.title}</strong><small>{initiative.area}</small></div><span>{initiative.owner}</span><span>{formatDate(initiative.start)}</span><span>{formatDate(initiative.end)}</span><select aria-label={`Situação de ${initiative.title}`} className={`${styles.statusSelect} ${statusClass(initiative.status)}`} value={initiative.status} onClick={(event) => event.stopPropagation()} onChange={(event) => void updateStatus(initiative.id, event.target.value as InitiativeStatus)}>{filters.slice(1).map((option) => <option key={option} value={option}>{option}</option>)}</select></div>)}</div>
+          <div className={styles.initiativeList}>{visibleInitiatives.map((initiative) => <div key={initiative.id} role="button" tabIndex={0} className={`${styles.initiativeRow} ${selected?.id === initiative.id ? styles.selectedRow : ""}`} onClick={() => setSelectedId(initiative.id)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") setSelectedId(initiative.id); }}><div className={styles.titleCell}><strong>{initiative.title}</strong><small>{initiative.area}</small></div><span>{initiative.owner}</span><span>{formatDate(initiative.start)}</span><span>{formatDate(initiative.end)}</span>{canManage ? <select aria-label={`Situação de ${initiative.title}`} className={`${styles.statusSelect} ${statusClass(initiative.status)}`} value={initiative.status} onClick={(event) => event.stopPropagation()} onChange={(event) => void updateStatus(initiative.id, event.target.value as InitiativeStatus)}>{filters.slice(1).map((option) => <option key={option} value={option}>{option}</option>)}</select> : <span>{initiative.status}</span>}</div>)}</div>
           {initiativeItems.length === 0 && <p className={styles.detailNote}>Nenhuma iniciativa cadastrada para esta organização.</p>}
         </div>
         {selected ? (
-          <aside className={styles.detailCard}><p className={styles.detailEyebrow}>Detalhes da iniciativa selecionada</p><h2>{selected.title}</h2><div className={styles.detailMeta}><span>Responsável<strong>{selected.owner}</strong></span><span>Cronograma<strong>{formatDate(selected.start)} — {formatDate(selected.end)}</strong></span><span>Status<select aria-label="Situação da iniciativa selecionada" className={`${styles.statusSelect} ${statusClass(selected.status)}`} value={selected.status} onChange={(event) => void updateStatus(selected.id, event.target.value as InitiativeStatus)}>{filters.slice(1).map((option) => <option key={option} value={option}>{option}</option>)}</select></span></div><h3>Tarefas</h3><ul>{selected.tasks.map((task, index) => <li key={`${selected.id}-${index}`}><span />{task}</li>)}</ul><div className={styles.detailNote}>As alterações são salvas no backend e ficam visíveis para a organização.</div></aside>
+          <aside className={styles.detailCard}><p className={styles.detailEyebrow}>Detalhes da iniciativa selecionada</p><h2>{selected.title}</h2><div className={styles.detailMeta}><span>Responsável<strong>{selected.owner}</strong></span><span>Cronograma<strong>{formatDate(selected.start)} — {formatDate(selected.end)}</strong></span><span>Status{canManage ? <select aria-label={`Situação de ${selected.title}`} className={`${styles.statusSelect} ${statusClass(selected.status)}`} value={selected.status} onChange={(event) => void updateStatus(selected.id, event.target.value as InitiativeStatus)}>{filters.slice(1).map((option) => <option key={option} value={option}>{option}</option>)}</select> : <strong>{selected.status}</strong>}</span></div><h3>Tarefas</h3><ul>{selected.tasks.map((task, index) => <li key={`${selected.id}-${index}`}><span />{task}</li>)}</ul><div className={styles.detailNote}>{canManage ? "As alterações são salvas no backend e ficam visíveis para a organização." : "Seu perfil pode consultar, mas não alterar, esta iniciativa."}</div></aside>
         ) : (
           <aside className={styles.detailCard}><p className={styles.detailNote}>Selecione uma iniciativa para consultar os detalhes.</p></aside>
         )}
       </div>
-      {isModalOpen && <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setIsModalOpen(false); }}>
+      {canManage && isModalOpen && <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setIsModalOpen(false); }}>
         <form className={styles.modal} onSubmit={addInitiative} role="dialog" aria-modal="true" aria-labelledby="new-initiative-title">
           <header className={styles.modalHeader}><div><p className={styles.detailEyebrow}>Plano de ação</p><h2 id="new-initiative-title">Nova iniciativa</h2><p>Cadastre uma iniciativa para acompanhar no roadmap.</p></div><button type="button" className={styles.closeButton} aria-label="Fechar" onClick={() => setIsModalOpen(false)}>×</button></header>
           <div className={styles.modalFields}>

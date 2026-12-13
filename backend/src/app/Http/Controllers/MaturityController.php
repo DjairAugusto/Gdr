@@ -16,8 +16,10 @@ class MaturityController extends Controller
     public function index(Request $request): JsonResponse
     {
         $organizationId = $this->organizationId($request);
-        $areas = Area::query()
-            ->where('organizacao_id', $organizationId)
+        $areas = $this->restrictToAssignedArea(
+            Area::query()->where('organizacao_id', $organizationId),
+            $request->user(),
+        )
             ->with('usuario:id,name')
             ->orderBy('nome')
             ->get(['id', 'organizacao_id', 'user_id', 'nome']);
@@ -74,6 +76,7 @@ class MaturityController extends Controller
             ],
             'answers.*.value' => ['required', 'integer', 'between:1,5'],
         ]);
+        $this->assertAreaAccess($request, (int) $data['area_id']);
 
         DB::transaction(function () use ($data, $organizationId, $request): void {
             foreach ($data['answers'] as $answer) {

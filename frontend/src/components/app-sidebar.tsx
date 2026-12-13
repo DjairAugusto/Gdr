@@ -3,28 +3,30 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { hasPermission, type Permission, PERMISSIONS } from "@/lib/permissions";
+
 import styles from "./app-sidebar.module.css";
 
 type IconName = "dashboard" | "structure" | "maturity" | "policy" | "initiatives" | "ai" | "audit" | "users" | "questionnaire";
-type NavigationItem = { label: string; href: string; icon: IconName };
+type NavigationItem = { label: string; href: string; icon: IconName; permission: Permission };
 
 const navigationGroups: { label: string; items: NavigationItem[] }[] = [
   { label: "Núcleo", items: [
-    { label: "Painel executivo", href: "/dashboard", icon: "dashboard" },
-    { label: "Estrutura e catálogo", href: "/estrutura", icon: "structure" },
-    { label: "Maturidade", href: "/maturidade", icon: "maturity" },
+    { label: "Painel executivo", href: "/dashboard", icon: "dashboard", permission: PERMISSIONS.dashboardView },
+    { label: "Estrutura e catálogo", href: "/estrutura", icon: "structure", permission: PERMISSIONS.structureView },
+    { label: "Maturidade", href: "/maturidade", icon: "maturity", permission: PERMISSIONS.maturityView },
   ] },
   { label: "Governança", items: [
-    { label: "Políticas", href: "/politicas", icon: "policy" },
-    { label: "Iniciativas", href: "/iniciativas", icon: "initiatives" },
+    { label: "Políticas", href: "/politicas", icon: "policy", permission: PERMISSIONS.policiesView },
+    { label: "Iniciativas", href: "/iniciativas", icon: "initiatives", permission: PERMISSIONS.initiativesView },
   ] },
   { label: "Conformidade", items: [
-    { label: "Governança de IA", href: "/governanca-ia", icon: "ai" },
-    { label: "Trilha de auditoria", href: "/auditoria", icon: "audit" },
+    { label: "Governança de IA", href: "/governanca-ia", icon: "ai", permission: PERMISSIONS.aiSystemsView },
+    { label: "Trilha de auditoria", href: "/auditoria", icon: "audit", permission: PERMISSIONS.auditView },
   ] },
   { label: "Administração", items: [
-    { label: "Usuários e perfis", href: "/usuarios", icon: "users" },
-    { label: "Questionários", href: "/questionarios", icon: "questionnaire" },
+    { label: "Usuários e perfis", href: "/usuarios", icon: "users", permission: PERMISSIONS.usersView },
+    { label: "Questionários", href: "/questionarios", icon: "questionnaire", permission: PERMISSIONS.questionnairesView },
   ] },
 ];
 
@@ -43,8 +45,14 @@ function NavIcon({ name }: { name: IconName }) {
   return <svg viewBox="0 0 24 24" className={styles.icon} aria-hidden="true"><path d={paths[name]} /></svg>;
 }
 
-export function AppSidebar() {
+export function AppSidebar({ permissions }: { permissions: readonly string[] }) {
   const pathname = usePathname();
+  const visibleGroups = navigationGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => hasPermission(permissions, item.permission)),
+    }))
+    .filter((group) => group.items.length > 0);
 
   return (
     <aside className={styles.sidebar} aria-label="Navegação principal">
@@ -52,7 +60,7 @@ export function AppSidebar() {
         <span className={styles.brandMark}>✦</span><span>Governance Hub</span>
       </Link>
       <nav className={styles.navigation}>
-        {navigationGroups.map((group) => <div className={styles.group} key={group.label}>
+        {visibleGroups.map((group) => <div className={styles.group} key={group.label}>
           <p className={styles.groupLabel}>{group.label}</p>
           {group.items.map((item) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);

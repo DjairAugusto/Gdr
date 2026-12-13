@@ -16,16 +16,28 @@ class AiSystemController extends Controller
     public function index(Request $request): JsonResponse
     {
         $organizationId = $this->organizationId($request);
-        $systems = SistemaIa::query()
-            ->where('organizacao_id', $organizationId)
-            ->with(['area:id,nome', 'usuario:id,name', 'ativos:id,nome'])
+        $systems = $this->restrictToAssignedArea(
+            SistemaIa::query()->where('organizacao_id', $organizationId),
+            $request->user(),
+        )
+            ->with(['area:id,nome', 'usuario:id,name', 'ativos' => function ($query) use ($request): void {
+                $query->select(['ativos.id', 'ativos.nome']);
+                if (\App\Support\RolePermissions::isAreaScoped($request->user())) {
+                    $query->where('ativos.area_id', $request->user()->area_id ?? 0);
+                }
+            }])
             ->orderByDesc('updated_at')
             ->get();
 
         return response()->json([
-            'areas' => Area::query()->where('organizacao_id', $organizationId)->orderBy('nome')->get(['id', 'nome']),
-            'assets' => Ativo::query()
-                ->whereHas('area', static fn (Builder $query) => $query->where('organizacao_id', $organizationId))
+            'areas' => $this->restrictToAssignedArea(
+                Area::query()->where('organizacao_id', $organizationId),
+                $request->user(),
+            )->orderBy('nome')->get(['id', 'nome']),
+            'assets' => $this->restrictToAssignedArea(
+                Ativo::query()->whereHas('area', static fn (Builder $query) => $query->where('organizacao_id', $organizationId)),
+                $request->user(),
+            )
                 ->with('area:id,nome', 'dominio:id,nome')
                 ->orderBy('nome')
                 ->get()
@@ -60,6 +72,8 @@ class AiSystemController extends Controller
     {
         $organizationId = $this->organizationId($request);
         $data = $this->validated($request, $organizationId);
+        $this->assertAreaAccess($request, (int) $data['attributes']['area_id']);
+
         $system = SistemaIa::create([
             'organizacao_id' => $organizationId,
             'user_id' => $request->user()->id,
@@ -75,7 +89,11 @@ class AiSystemController extends Controller
     {
         $organizationId = $this->organizationId($request);
         $system = SistemaIa::query()->where('organizacao_id', $organizationId)->findOrFail($systemId);
+        $this->assertAreaAccess($request, (int) $system->area_id);
+
         $data = $this->validated($request, $organizationId);
+        $this->assertAreaAccess($request, (int) $data['attributes']['area_id']);
+
         $system->update($data['attributes']);
         $system->ativos()->sync($data['data_source_ids']);
         EventoAuditoria::record($request->user(), 'Atualizar', 'IA', 'SistemaIa', $system->id, 'Modelo de IA atualizado: '.$system->nome);
@@ -86,6 +104,8 @@ class AiSystemController extends Controller
     public function destroy(Request $request, int $systemId): JsonResponse
     {
         $system = SistemaIa::query()->where('organizacao_id', $this->organizationId($request))->findOrFail($systemId);
+        $this->assertAreaAccess($request, (int) $system->area_id);
+
         $name = $system->nome;
         $system->delete();
         EventoAuditoria::record($request->user(), 'Excluir', 'IA', 'SistemaIa', $systemId, 'Modelo de IA excluído: '.$name);
@@ -115,10 +135,13 @@ class AiSystemController extends Controller
             'status' => ['required', Rule::in(['Em Avaliacao', 'Aprovado', 'Restrito', 'Descontinuado'])],
         ]);
 
-        $belongsToOrganization = Ativo::query()
+        $assetsQuery = Ativo::query()
             ->whereIn('id', $data['data_source_ids'])
-            ->whereHas('area', static fn (Builder $query) => $query->where('organizacao_id', $organizationId))
-            ->count();
+            ->whereHas('area', static fn (Builder $query) => $query->where('organizacao_id', $organizationId));
+        if (\App\Support\RolePermissions::isAreaScoped($request->user())) {
+            $assetsQuery->where('area_id', $request->user()->area_id ?? 0);
+        }
+        $belongsToOrganization = $assetsQuery->count();
         abort_unless($belongsToOrganization === count($data['data_source_ids']), 422, 'Uma ou mais fontes de dados não pertencem à organização.');
 
         return [

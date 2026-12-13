@@ -10,7 +10,7 @@ import styles from "../management.module.css";
 const riskLabels = ["Baixo", "Medio", "Alto", "Critico"] as const;
 const statuses = ["Em Avaliacao", "Aprovado", "Restrito", "Descontinuado"] as const;
 
-export function AiScreen({ initialData }: { initialData: AiManagementData }) {
+export function AiScreen({ initialData, canManage }: { initialData: AiManagementData; canManage: boolean }) {
   const [data, setData] = useState(initialData);
   const [editing, setEditing] = useState<AiSystemData | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -81,7 +81,7 @@ export function AiScreen({ initialData }: { initialData: AiManagementData }) {
     <section className={styles.page} aria-label="Governança de inteligência artificial">
       <header className={styles.header}>
         <div><p className={styles.eyebrow}>Etapa 6 · Governança de IA</p><h1>Modelos e sistemas de IA</h1><p className={styles.description}>Registre responsáveis, finalidade, fontes de dados e avaliação de risco para cada sistema de inteligência artificial.</p></div>
-        <button type="button" className={styles.primary} onClick={() => { setEditing(null); setIsCreating(true); }} disabled={!data.areas.length}>+ Cadastrar modelo</button>
+        {canManage && <button type="button" className={styles.primary} onClick={() => { setEditing(null); setIsCreating(true); }} disabled={!data.areas.length}>+ Cadastrar modelo</button>}
       </header>
       {error && <p className={styles.alert} role="alert">{error}</p>}
       <div className={styles.card}>
@@ -89,11 +89,11 @@ export function AiScreen({ initialData }: { initialData: AiManagementData }) {
           <thead><tr><th>Modelo</th><th>Tipo / estágio</th><th>Área</th><th>Risco</th><th>Status</th><th>Ações</th></tr></thead>
           <tbody>{data.systems.map((system) => <tr key={system.id}>
             <td><strong>{system.name}</strong><br />v{system.version || "—"} · {system.technical_owner}</td><td>{system.type}<br />{system.stage}</td><td>{system.area ?? "Área removida"}</td><td>{system.risk_level}{system.uses_personal_data ? " · Dados pessoais" : ""}</td><td>{system.status}</td>
-            <td><div className={styles.inlineActions}><button type="button" className={styles.quiet} onClick={() => { setEditing(system); setIsCreating(true); }}>Editar</button><button type="button" className={styles.quiet} onClick={() => void remove(system)}>Excluir</button></div></td>
+            <td>{canManage && <div className={styles.inlineActions}><button type="button" className={styles.quiet} onClick={() => { setEditing(system); setIsCreating(true); }}>Editar</button><button type="button" className={styles.quiet} onClick={() => void remove(system)}>Excluir</button></div>}</td>
           </tr>)}</tbody>
         </table> : <p className={styles.empty}>Nenhum sistema de IA cadastrado para esta organização.</p>}
       </div>
-      {isCreating && <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeForm(); }}>
+      {canManage && isCreating && <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeForm(); }}>
         <form className={styles.modal} onSubmit={submit} role="dialog" aria-modal="true" aria-labelledby="ai-form-title">
           <header className={styles.modalHeader}><div><h2 id="ai-form-title">{editing ? "Editar modelo de IA" : "Cadastrar modelo de IA"}</h2><p>Os campos obrigatórios e a avaliação de risco serão persistidos no backend.</p></div><button type="button" className={styles.close} onClick={closeForm} aria-label="Fechar">×</button></header>
           <div className={styles.formGrid}>

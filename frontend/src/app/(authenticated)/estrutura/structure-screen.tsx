@@ -23,7 +23,17 @@ function label(value: string) {
   return value === "Sensivel" ? "Sensível" : value === "Publico" ? "Público" : value;
 }
 
-export function StructureScreen({ initialData }: { initialData: CatalogData }) {
+export function StructureScreen({
+  initialData,
+  canManageAreas,
+  canManageDomains,
+  canManageAssets,
+}: {
+  initialData: CatalogData;
+  canManageAreas: boolean;
+  canManageDomains: boolean;
+  canManageAssets: boolean;
+}) {
   const [data, setData] = useState(initialData);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [sensitivity, setSensitivity] = useState("Todas");
@@ -140,7 +150,7 @@ export function StructureScreen({ initialData }: { initialData: CatalogData }) {
     <section className={styles.page} aria-label="Estrutura organizacional e catálogo de ativos">
       <header className={styles.header}>
         <div><p className={styles.eyebrow}>Etapa 1 · Fundação</p><h1>Estrutura e catálogo de ativos</h1><p className={styles.description}>Organize áreas, domínios e ativos com responsáveis, classificação, criticidade e informações de privacidade.</p></div>
-        <button type="button" className={styles.primary} onClick={() => openArea()}>+ Nova área</button>
+        {canManageAreas && <button type="button" className={styles.primary} onClick={() => openArea()}>+ Nova área</button>}
       </header>
       {error && <p className={styles.alert} role="alert">{error}</p>}
       <div className={`${styles.card} ${styles.toolbar}`}>
@@ -156,22 +166,20 @@ export function StructureScreen({ initialData }: { initialData: CatalogData }) {
             <div className={styles.treeHeading}>
               <button type="button" className={styles.quiet} aria-label={`Expandir ou recolher ${area.name}`} onClick={() => setExpandedAreas((current) => current.includes(area.id) ? current.filter((id) => id !== area.id) : [...current, area.id])}>{expandedAreas.includes(area.id) ? "⌄" : "›"}</button>
               <strong>{area.name}</strong><small>Responsável: {area.owner ?? "Não definido"} · {area.domains.length} domínios</small>
-              <button type="button" className={styles.quiet} onClick={() => openDomain(area.id)}>+ Domínio</button>
-              <button type="button" className={styles.quiet} onClick={() => openArea(area)}>Editar</button>
-              <button type="button" className={styles.quiet} onClick={() => void remove("area", area.id, area.name)}>Excluir</button>
+              {canManageDomains && <button type="button" className={styles.quiet} onClick={() => openDomain(area.id)}>+ Domínio</button>}
+              {canManageAreas && <><button type="button" className={styles.quiet} onClick={() => openArea(area)}>Editar</button><button type="button" className={styles.quiet} onClick={() => void remove("area", area.id, area.name)}>Excluir</button></>}
             </div>
             {expandedAreas.includes(area.id) && <div className={styles.treeChildren}>
               {area.domains.map((domain) => (
                 <section className={styles.treeDomain} key={domain.id}>
                   <div className={styles.treeDomainHeading}><strong>{domain.name}</strong><span>{domain.description}</span>
-                    <button type="button" className={styles.quiet} onClick={() => openAsset(area.id, domain.id)}>+ Ativo</button>
-                    <button type="button" className={styles.quiet} onClick={() => openDomain(area.id, domain)}>Editar</button>
-                    <button type="button" className={styles.quiet} onClick={() => void remove("domain", domain.id, domain.name)}>Excluir</button>
+                    {canManageAssets && <button type="button" className={styles.quiet} onClick={() => openAsset(area.id, domain.id)}>+ Ativo</button>}
+                    {canManageDomains && <><button type="button" className={styles.quiet} onClick={() => openDomain(area.id, domain)}>Editar</button><button type="button" className={styles.quiet} onClick={() => void remove("domain", domain.id, domain.name)}>Excluir</button></>}
                   </div>
                   {filteredAssets(domain).map((asset) => (
                     <div className={styles.assetRow} key={asset.id}>
                       <strong>{asset.name ?? "Ativo sem nome"}</strong><span>{asset.type}</span><span className={styles.badge}>{label(asset.sensitivity)}</span><span>{asset.personal_data ? "Dado pessoal" : asset.criticality}</span>
-                      <div className={styles.inlineActions}><button type="button" className={styles.quiet} onClick={() => openAsset(area.id, domain.id, asset)}>Editar</button><button type="button" className={styles.quiet} onClick={() => void remove("asset", asset.id, asset.name ?? "ativo")}>Excluir</button></div>
+                      {canManageAssets && <div className={styles.inlineActions}><button type="button" className={styles.quiet} onClick={() => openAsset(area.id, domain.id, asset)}>Editar</button><button type="button" className={styles.quiet} onClick={() => void remove("asset", asset.id, asset.name ?? "ativo")}>Excluir</button></div>}
                     </div>
                   ))}
                   {domain.assets.length === 0 && <p className={styles.empty}>Nenhum ativo neste domínio.</p>}

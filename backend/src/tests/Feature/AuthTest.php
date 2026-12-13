@@ -55,6 +55,7 @@ class AuthTest extends TestCase
         $this->withToken($token)
             ->getJson('/api/auth/me')
             ->assertOk()
+            ->assertJsonStructure(['user' => ['permissions']])
             ->assertJsonPath('user.email', $this->user->email);
     }
 

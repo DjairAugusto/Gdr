@@ -13,7 +13,15 @@ function statusLabel(status: PolicyData["status"]) {
   return status === "Em Revisao" ? "Em revisão" : status;
 }
 
-export function PolicyScreen({ initialPolicies }: { initialPolicies: PolicyData[] }) {
+export function PolicyScreen({
+  initialPolicies,
+  canManage,
+  canReview,
+}: {
+  initialPolicies: PolicyData[];
+  canManage: boolean;
+  canReview: boolean;
+}) {
   const [policies, setPolicies] = useState(initialPolicies);
   const [selectedId, setSelectedId] = useState<number | null>(initialPolicies[0]?.id ?? null);
   const [editing, setEditing] = useState<PolicyData | null>(null);
@@ -118,7 +126,7 @@ export function PolicyScreen({ initialPolicies }: { initialPolicies: PolicyData[
     <section className={styles.page} aria-label="Políticas, padrões e fluxo de aprovação">
       <header className={styles.header}>
         <div><p className={styles.eyebrow}>Etapa 4 · Controles</p><h1>Políticas, padrões e fluxo de aprovação</h1><p className={styles.description}>Crie rascunhos, envie para análise, aprove publicações e acompanhe versões e histórico da organização.</p></div>
-        <button type="button" className={styles.primary} onClick={startCreate}>+ Nova política</button>
+        {canManage && <button type="button" className={styles.primary} onClick={startCreate}>+ Nova política</button>}
       </header>
       {error && <p className={styles.alert} role="alert">{error}</p>}
       <div className={styles.toolbar + " " + styles.card}>
@@ -136,16 +144,16 @@ export function PolicyScreen({ initialPolicies }: { initialPolicies: PolicyData[
       </div>
       {selected && <aside className={`${styles.card} ${styles.detail}`}>
         <div className={styles.detailHeading}><div><p className={styles.eyebrow}>Detalhes da política</p><h2>{selected.name} · v{selected.version}</h2><p>{statusLabel(selected.status)} · responsável: {selected.responsible}</p></div>
-          {selected.status === "Rascunho" && <button type="button" className={styles.secondary} onClick={() => startEdit(selected)}>Editar rascunho</button>}
+          {canManage && selected.status === "Rascunho" && <button type="button" className={styles.secondary} onClick={() => startEdit(selected)}>Editar rascunho</button>}
         </div>
         <div className={styles.policyDetails}><p><strong>Objetivo</strong>{selected.objective}</p><p><strong>Escopo</strong>{selected.scope}</p><p><strong>Descrição</strong>{selected.description}</p><p><strong>Conteúdo do documento</strong>{selected.format === "texto" ? selected.content : selected.has_file ? <a href={`/api/policies/${selected.id}/file`} target="_blank" rel="noreferrer">Baixar documento</a> : "Documento não anexado"}</p>{selected.review_comment && <p><strong>Última observação de revisão</strong>{selected.review_comment}</p>}</div>
         <div className={styles.inlineActions}>
-          {selected.status === "Rascunho" && <button type="button" className={styles.primary} disabled={isSaving} onClick={() => void transition("send-review")}>Enviar para análise</button>}
-          {selected.status === "Em Revisao" && <><button type="button" className={styles.secondary} disabled={isSaving} onClick={() => setWorkflowDialog("return")}>Devolver para ajustes</button><button type="button" className={styles.primary} disabled={isSaving} onClick={() => void transition("approve")}>Aprovar e publicar</button></>}
-          {selected.status === "Publicada" && <button type="button" className={styles.secondary} onClick={() => { setWorkflowText(""); setWorkflowDialog("version"); }}>Criar nova versão</button>}
+          {canManage && selected.status === "Rascunho" && <button type="button" className={styles.primary} disabled={isSaving} onClick={() => void transition("send-review")}>Enviar para análise</button>}
+          {canReview && selected.status === "Em Revisao" && <><button type="button" className={styles.secondary} disabled={isSaving} onClick={() => setWorkflowDialog("return")}>Devolver para ajustes</button><button type="button" className={styles.primary} disabled={isSaving} onClick={() => void transition("approve")}>Aprovar e publicar</button></>}
+          {canManage && selected.status === "Publicada" && <button type="button" className={styles.secondary} onClick={() => { setWorkflowText(""); setWorkflowDialog("version"); }}>Criar nova versão</button>}
         </div>
       </aside>}
-      {isCreating && <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setIsCreating(false); }}>
+      {canManage && isCreating && <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setIsCreating(false); }}>
         <form className={styles.modal} onSubmit={submitPolicy} role="dialog" aria-modal="true" aria-labelledby="policy-form-title">
           <header className={styles.modalHeader}><div><h2 id="policy-form-title">{editing ? "Editar rascunho" : "Nova política"}</h2><p>Preencha os dados e salve como rascunho antes de enviar para análise.</p></div><button type="button" className={styles.close} onClick={() => setIsCreating(false)} aria-label="Fechar">×</button></header>
           <div className={styles.formGrid}>
@@ -163,7 +171,7 @@ export function PolicyScreen({ initialPolicies }: { initialPolicies: PolicyData[
           <footer className={styles.modalFooter}><button type="button" className={styles.secondary} onClick={() => setIsCreating(false)}>Cancelar</button><button type="submit" className={styles.primary} disabled={isSaving}>{isSaving ? "Salvando..." : "Salvar rascunho"}</button></footer>
         </form>
       </div>}
-      {workflowDialog && <div className={styles.modalBackdrop} role="presentation"><div className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="policy-workflow-title"><header className={styles.modalHeader}><div><h2 id="policy-workflow-title">{workflowDialog === "return" ? "Devolver para ajustes" : "Criar nova versão"}</h2><p>{workflowDialog === "return" ? "Registre a observação que será exibida ao responsável." : "Informe o motivo para abrir um novo rascunho; a versão vigente será preservada."}</p></div></header><form onSubmit={(event) => { event.preventDefault(); void confirmWorkflow(); }}><div className={styles.formGrid}><label className={`${styles.field} ${styles.wide}`}>{workflowDialog === "return" ? "Observação" : "Motivo"}<textarea autoFocus required value={workflowText} onChange={(event) => setWorkflowText(event.target.value)} /></label></div><footer className={styles.modalFooter}><button type="button" className={styles.secondary} onClick={() => setWorkflowDialog(null)}>Cancelar</button><button type="submit" className={styles.primary} disabled={isSaving}>{isSaving ? "Salvando..." : "Confirmar"}</button></footer></form></div></div>}
+      {workflowDialog && ((workflowDialog === "return" && canReview) || (workflowDialog === "version" && canManage)) && <div className={styles.modalBackdrop} role="presentation"><div className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="policy-workflow-title"><header className={styles.modalHeader}><div><h2 id="policy-workflow-title">{workflowDialog === "return" ? "Devolver para ajustes" : "Criar nova versão"}</h2><p>{workflowDialog === "return" ? "Registre a observação que será exibida ao responsável." : "Informe o motivo para abrir um novo rascunho; a versão vigente será preservada."}</p></div></header><form onSubmit={(event) => { event.preventDefault(); void confirmWorkflow(); }}><div className={styles.formGrid}><label className={`${styles.field} ${styles.wide}`}>{workflowDialog === "return" ? "Observação" : "Motivo"}<textarea autoFocus required value={workflowText} onChange={(event) => setWorkflowText(event.target.value)} /></label></div><footer className={styles.modalFooter}><button type="button" className={styles.secondary} onClick={() => setWorkflowDialog(null)}>Cancelar</button><button type="submit" className={styles.primary} disabled={isSaving}>{isSaving ? "Salvando..." : "Confirmar"}</button></footer></form></div></div>}
       {history && <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setHistory(null); }}><div className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="policy-history-title"><header className={styles.modalHeader}><div><h2 id="policy-history-title">Histórico de versões</h2><p>Versões e respectivos responsáveis, registradas no backend.</p></div><button type="button" className={styles.close} onClick={() => setHistory(null)} aria-label="Fechar">×</button></header>{history.length ? <table className={styles.table}><thead><tr><th>Versão</th><th>Data</th><th>Responsável</th></tr></thead><tbody>{history.map((item) => <tr key={item.id}><td>{item.version}</td><td>{new Intl.DateTimeFormat("pt-BR", { dateStyle: "short" }).format(new Date(item.created_at))}</td><td>{item.user ?? "Usuário removido"}</td></tr>)}</tbody></table> : <p className={styles.empty}>Nenhuma versão foi registrada ainda.</p>}</div></div>}
     </section>
   );
