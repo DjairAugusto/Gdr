@@ -8,6 +8,7 @@ use App\Models\Dominio;
 use App\Models\EventoAuditoria;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -101,7 +102,20 @@ class CatalogController extends Controller
     {
         $area = Area::query()->where('organizacao_id', $this->organizationId($request))->findOrFail($areaId);
         $name = $area->nome;
-        $area->delete();
+        try {
+            $area->delete();
+        } catch (QueryException $exception) {
+            if (
+                $exception->getCode() !== '23503'
+                && ! str_contains(strtolower($exception->getMessage()), 'foreign key')
+            ) {
+                throw $exception;
+            }
+
+            return response()->json([
+                'message' => 'Não é possível excluir esta área porque existem domínios, ativos, avaliações de maturidade ou outros registros vinculados.',
+            ], 409);
+        }
         EventoAuditoria::record($request->user(), 'Excluir', 'Estrutura', 'Area', $areaId, 'Área excluída: '.$name);
 
         return response()->json(null, 204);

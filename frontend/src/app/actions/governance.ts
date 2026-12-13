@@ -72,11 +72,14 @@ export async function saveQuestionnaire(
   areaId: number,
   questions: Array<Omit<QuestionData, "id"> & { id?: number }>,
 ): Promise<ApiActionResult<{ id: number; area_id: number; name: string; questions: QuestionData[] }>> {
+  const payload = questions.map(({ id, ...question }) => (
+    id !== undefined && id > 0 ? { id, ...question } : question
+  ));
   const result = await apiAction<{ id: number; area_id: number; name: string; questions: QuestionData[] }>(
     questionnaireId ? `/questionnaires/${questionnaireId}` : "/questionnaires",
     {
       method: questionnaireId ? "PUT" : "POST",
-      body: jsonBody({ area_id: areaId, questions }),
+      body: jsonBody({ area_id: areaId, questions: payload }),
     },
   );
   return refresh(result, ["/questionarios"]);
@@ -131,6 +134,10 @@ export async function changePolicy(action: PolicyAction): Promise<ApiActionResul
     path = action.id ? `/policies/${action.id}` : "/policies";
     method = action.id ? "PATCH" : "POST";
     data = action.data;
+    if (action.id && data instanceof FormData) {
+      method = "POST";
+      data.set("_method", "PATCH");
+    }
   } else {
     const suffix = {
       "send-review": "send-review",

@@ -42,6 +42,11 @@ class SistemaIa extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function area(): BelongsTo
+    {
+        return $this->belongsTo(Area::class);
+    }
+
     public function ativos(): BelongsToMany
     {
         return $this->belongsToMany(Ativo::class, 'sistema_ia_ativo');

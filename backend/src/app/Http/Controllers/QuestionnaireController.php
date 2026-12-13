@@ -130,7 +130,10 @@ class QuestionnaireController extends Controller
 
     private function syncQuestions(Questionario $questionnaire, array $questions): void
     {
-        $submittedIds = collect($questions)->pluck('id')->filter()->map(static fn ($id): int => (int) $id);
+        $submittedIds = collect($questions)
+            ->pluck('id')
+            ->filter(static fn ($id): bool => (int) $id > 0)
+            ->map(static fn ($id): int => (int) $id);
         $existing = $questionnaire->perguntas()->where('ativo', true)->get();
 
         foreach ($existing->whereNotIn('id', $submittedIds) as $question) {
@@ -147,7 +150,7 @@ class QuestionnaireController extends Controller
                 'ativo' => true,
             ];
 
-            if (! empty($data['id'])) {
+            if (isset($data['id']) && (int) $data['id'] > 0) {
                 $question = $questionnaire->perguntas()->whereKey($data['id'])->firstOrFail();
                 $question->update($attributes);
             } else {

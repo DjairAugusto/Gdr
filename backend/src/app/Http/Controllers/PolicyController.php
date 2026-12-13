@@ -100,11 +100,10 @@ class PolicyController extends Controller
 
         DB::transaction(function () use ($policy, $request): void {
             $policy->update(['status' => 'Publicada']);
-            $policy->versoes()->create([
-                'user_id' => $request->user()->id,
-                'versao' => $policy->versao,
-                'snapshot' => $this->snapshot($policy->fresh()),
-            ]);
+            $policy->versoes()->updateOrCreate(
+                ['versao' => $policy->versao],
+                ['user_id' => $request->user()->id, 'snapshot' => $this->snapshot($policy->fresh())],
+            );
             EventoAuditoria::record($request->user(), 'Aprovar', 'Políticas', 'Politica', $policy->id, 'Política publicada: '.$policy->nome);
         });
 
