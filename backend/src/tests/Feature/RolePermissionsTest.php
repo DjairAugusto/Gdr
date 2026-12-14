@@ -3,10 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\Area;
+use App\Models\Ativo;
+use App\Models\Dominio;
 use App\Models\Papel;
 use App\Models\User;
 use App\Support\RolePermissions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class RolePermissionsTest extends TestCase
@@ -85,9 +88,68 @@ class RolePermissionsTest extends TestCase
 
         $this->actingAs($visitor, 'sanctum')
             ->getJson('/api/dashboard')
-            ->assertOk();
+            ->assertOk()
+            ->assertJsonCount(0, 'network.areas')
+            ->assertJsonCount(0, 'network.assets')
+            ->assertJsonCount(0, 'network.asset_connections')
+            ->assertJsonCount(0, 'network.area_connections');
 
         $this->getJson('/api/catalog')->assertForbidden();
+    }
+
+    public function test_dashboard_returns_deduplicated_asset_and_area_connections(): void
+    {
+        $cdo = $this->userWithRole('CDO / Comitê de Governança');
+        $areas = collect(['Operações', 'Tecnologia'])->map(fn (string $name): Area => Area::create([
+            'organizacao_id' => $cdo->organizacao_id,
+            'user_id' => $cdo->id,
+            'nome' => $name,
+        ]));
+
+        $assets = $areas->map(function (Area $area, int $index) use ($cdo): Ativo {
+            $domain = Dominio::create([
+                'area_id' => $area->id,
+                'nome' => 'Domínio '.$index,
+                'descricao' => 'Descrição do domínio '.$index,
+            ]);
+
+            return Ativo::create([
+                'area_id' => $area->id,
+                'dominio_id' => $domain->id,
+                'user_id' => $cdo->id,
+                'nome' => 'Ativo '.$index,
+                'tipo' => 'Sistema',
+                'criticidade' => 'Alta',
+                'sensibilidade' => 'Interno',
+                'finalidade' => 'Teste do painel',
+                'retencao' => 'Indefinida',
+                'base_legal' => 'Legítimo interesse',
+            ]);
+        });
+
+        DB::table('interopera_ativo')->insert([
+            [
+                'ativo_origem_id' => $assets[0]->id,
+                'ativo_destino_id' => $assets[1]->id,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'ativo_origem_id' => $assets[1]->id,
+                'ativo_destino_id' => $assets[0]->id,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        ]);
+
+        $this->actingAs($cdo, 'sanctum')
+            ->getJson('/api/dashboard')
+            ->assertOk()
+            ->assertJsonCount(2, 'network.areas')
+            ->assertJsonCount(2, 'network.assets')
+            ->assertJsonCount(1, 'network.asset_connections')
+            ->assertJsonCount(1, 'network.area_connections')
+            ->assertJsonPath('network.area_connections.0.weight', 1);
     }
 
     public function test_engineering_can_manage_ai_but_cannot_manage_maturity(): void

@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -49,6 +50,85 @@ class DashboardController extends Controller
                 ->orderBy('nome')
                 ->get(['id', 'organizacao_id', 'user_id', 'nome'])
             : collect();
+
+        $ativos = $canViewStructure
+            ? $this->restrictToAssignedArea(
+                Ativo::query()->whereHas(
+                    'area',
+                    static function (Builder $query) use ($organizacaoId): void {
+                        $query->where('organizacao_id', $organizacaoId);
+                    }
+                ),
+                $user,
+            )
+                ->orderBy('nome')
+                ->get(['id', 'area_id', 'nome'])
+            : collect();
+
+        $ativoIds = $ativos->pluck('id')->all();
+        $conexoesAtivos = $ativoIds === []
+            ? collect()
+            : DB::table('interopera_ativo')
+                ->whereIn('ativo_origem_id', $ativoIds)
+                ->whereIn('ativo_destino_id', $ativoIds)
+                ->get(['ativo_origem_id', 'ativo_destino_id'])
+                ->map(static function (object $connection): array {
+                    $source = (int) $connection->ativo_origem_id;
+                    $target = (int) $connection->ativo_destino_id;
+
+                    return [
+                        'source' => min($source, $target),
+                        'target' => max($source, $target),
+                    ];
+                })
+                ->filter(static fn (array $connection): bool => $connection['source'] !== $connection['target'])
+                ->unique(static fn (array $connection): string => $connection['source'].':'.$connection['target'])
+                ->values();
+
+        $assetsById = $ativos->keyBy('id');
+        $assetDegrees = [];
+        $areaConnections = [];
+        foreach ($conexoesAtivos as $connection) {
+            foreach ([$connection['source'], $connection['target']] as $assetId) {
+                $assetDegrees[$assetId] = ($assetDegrees[$assetId] ?? 0) + 1;
+            }
+
+            $sourceArea = (int) $assetsById[$connection['source']]->area_id;
+            $targetArea = (int) $assetsById[$connection['target']]->area_id;
+            if ($sourceArea === $targetArea) {
+                continue;
+            }
+
+            $source = min($sourceArea, $targetArea);
+            $target = max($sourceArea, $targetArea);
+            $key = $source.':'.$target;
+            $areaConnections[$key] ??= ['source' => $source, 'target' => $target, 'weight' => 0];
+            $areaConnections[$key]['weight']++;
+        }
+
+        $network = [
+            'areas' => $areas->map(static function (Area $area) use ($ativos, $areaConnections): array {
+                $assetCount = $ativos->where('area_id', $area->id)->count();
+                $connectionCount = collect($areaConnections)
+                    ->filter(static fn (array $connection): bool => $connection['source'] === $area->id || $connection['target'] === $area->id)
+                    ->sum('weight');
+
+                return [
+                    'id' => $area->id,
+                    'name' => $area->nome,
+                    'asset_count' => $assetCount,
+                    'connection_count' => $connectionCount,
+                ];
+            })->values(),
+            'assets' => $ativos->map(static fn (Ativo $asset): array => [
+                'id' => $asset->id,
+                'name' => $asset->nome ?? 'Ativo sem nome',
+                'area_id' => $asset->area_id,
+                'connection_count' => $assetDegrees[$asset->id] ?? 0,
+            ])->values(),
+            'asset_connections' => $conexoesAtivos,
+            'area_connections' => array_values($areaConnections),
+        ];
 
         $maturidades = Maturidade::query()
             ->where('organizacao_id', $organizacaoId)
@@ -146,6 +226,7 @@ class DashboardController extends Controller
                 'dimensions' => $canViewMaturity ? $dimensoesPainel : [],
                 'areas' => $canViewMaturity ? $areasPainel : [],
             ],
+            'network' => $network,
         ]);
     }
 }

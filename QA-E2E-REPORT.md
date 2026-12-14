@@ -23,9 +23,9 @@ Os perfis cadastrados pelo `PapelSeeder` são: CDO / Comitê de Governança, Dat
 
 **Lacuna identificada naquela revisão:** havia autorização explícita por perfil apenas para convidar/alterar usuários; as demais rotas exigiam usuário autenticado e ativo, sem matriz de CRUD. Na aprovação de políticas, já existia também a restrição pelo nome ou e-mail do aprovador configurado. A lacuna foi tratada na implementação local descrita abaixo.
 
-## Atualização — matriz de permissões implementada localmente (13/12/2026)
+## Atualização — matriz de permissões commitada (13/12/2026)
 
-Esta alteração está no repositório, mas ainda **não foi commitada nem publicada**. A validação executada nesta etapa foi apenas do frontend; não foi possível executar o backend ou testar o deploy.
+As alterações estão no commit `1eb83895` da `origin/main`. Os testes de backend não foram executados porque PHP/backend não estão disponíveis neste ambiente.
 
 | Perfil | Acesso definido |
 |---|---|
@@ -37,7 +37,18 @@ Esta alteração está no repositório, mas ainda **não foi commitada nem publi
 | Auditoria | Consulta painel, estrutura, maturidade, iniciativas, políticas, IA, questionários e trilha de auditoria; sem mutações. |
 | Visitante | Acesso somente ao painel executivo. |
 
-As permissões são verificadas no backend por rota e no escopo de área dos perfis operacionais; a interface também esconde ou desabilita ações sem autorização. Testes automatizados de matriz, escopo de área e respostas 403 foram adicionados ao backend, mas **não executados** porque o PHP/backend não está disponível neste ambiente. O frontend passou em `npm run typecheck` e `npm run build`; o build mantém três avisos de lint pré-existentes. A matriz precisa ser validada após o próximo deploy.
+As permissões são verificadas no backend por rota e no escopo de área dos perfis operacionais; a interface também esconde ou desabilita ações sem autorização. Testes automatizados de matriz, escopo de área e respostas 403 foram adicionados ao backend, mas **não executados**. O frontend passou em `npm run typecheck` e `npm run build`; o build mantém três avisos de lint pré-existentes.
+
+### Resultado — E2E exclusivo de permissões no deploy (13/12/2026)
+
+| Perfil | Resultado |
+|---|---|
+| CDO / Comitê de Governança | **Parcialmente aprovado:** o login funcionou e a navegação mostrou todos os módulos. Foram confirmados os controles de gerenciamento em Estrutura, Maturidade, Iniciativas, Políticas, IA, Questionários e Usuários; a página de Auditoria também carregou. |
+| Data Owner / Data Steward, DPO / Compliance, Engenharia/Ciência de Dados, Qualidade/TI, Auditoria e Visitante | **Não verificados:** as contas QA desses perfis aparecem como inativas em `/usuarios`, e não há credenciais/senhas de ativação para autenticar com elas. |
+
+O teste não criou, alterou nem ativou dados na produção. Como só foi possível autenticar com CDO, não foi possível confirmar os menus/actions ocultos, os bloqueios HTTP 403 ou o isolamento por área dos outros seis perfis. Portanto, **o E2E da matriz completa permanece inconclusivo**, embora o acesso esperado do CDO tenha sido observado.
+
+Observação de execução: o primeiro clique em “Entrar” mostrou um erro client-side `TypeError: a[e] is not a function` e a requisição foi reportada como `ERR_ABORTED`; após recarregar, a sessão estava autenticada e as páginas testadas carregaram. Não foi reproduzido em outra tentativa nesta rodada; acompanhar em novo reteste.
 
 ### Contas de QA e conteúdo demonstrativo criados
 

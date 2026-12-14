@@ -4,6 +4,7 @@ import { api, requirePermission } from "@/lib/dal";
 import { hasPermission, PERMISSIONS } from "@/lib/permissions";
 import type { DashboardArea, DashboardData, DashboardDimension } from "@/lib/types";
 
+import NetworkCharts from "./network-charts";
 import styles from "./dashboard.module.css";
 
 type RadarSeries = {
@@ -266,6 +267,8 @@ export default async function DashboardPage({
           </article>
         </div>
       </div>
+
+      <NetworkCharts data={data.network} />
 
       <div className={styles.summaryGrid}>
         <article>

@@ -1,0 +1,146 @@
+.section {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #c7d8e0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: 0 3px 10px rgba(32, 75, 96, .035);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px 18px 0;
+}
+
+.header h2 {
+  margin: 0;
+  color: #173a4b;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.header p {
+  margin: 5px 0 0;
+  color: #55798a;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.header > span {
+  flex: 0 0 auto;
+  color: #668898;
+  font-size: 10px;
+  text-align: right;
+}
+
+.graph {
+  position: relative;
+  width: 100%;
+  min-height: 280px;
+  overflow: hidden;
+  background-image: radial-gradient(#dbe7eb 0.7px, transparent 0.7px);
+  background-size: 14px 14px;
+}
+
+.loading {
+  height: 320px;
+}
+
+.empty,
+.graphNote {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  color: #668596;
+  font-size: 12px;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.graphNote {
+  top: auto;
+  bottom: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .88);
+  transform: translateX(-50%);
+}
+
+.areaLegend {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .85);
+  list-style: none;
+  pointer-events: none;
+}
+
+.areaLegend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #557385;
+  font-size: 10px;
+}
+
+.areaLegend li span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.hint {
+  margin: 0;
+  padding: 0 18px 14px;
+  color: #7896a3;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+@media (max-width: 900px) {
+  .section {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .header {
+    flex-direction: column;
+    gap: 5px;
+    padding: 15px 14px 0;
+  }
+
+  .header > span {
+    text-align: left;
+  }
+
+  .hint {
+    padding: 0 14px 12px;
+  }
+
+  .areaLegend {
+    gap: 5px 8px;
+  }
+}

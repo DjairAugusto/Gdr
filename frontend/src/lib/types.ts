@@ -59,6 +59,23 @@ export type DashboardArea = {
   }>;
 };
 
+export type DashboardNetwork = {
+  areas: Array<{
+    id: number;
+    name: string;
+    asset_count: number;
+    connection_count: number;
+  }>;
+  assets: Array<{
+    id: number;
+    name: string;
+    area_id: number;
+    connection_count: number;
+  }>;
+  asset_connections: Array<{ source: number; target: number }>;
+  area_connections: Array<{ source: number; target: number; weight: number }>;
+};
+
 export type DashboardData = {
   organization: {
     id: number;
@@ -79,4 +96,5 @@ export type DashboardData = {
     dimensions: DashboardDimension[];
     areas: DashboardArea[];
   };
+  network: DashboardNetwork;
 };
